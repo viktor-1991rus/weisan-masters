@@ -19,22 +19,22 @@ const media = id => 'media/'+id+'.jpg';
 // Демонстрационные данные. Социальные профили реальных людей не подключены.
 const owners = [
  ['Роман Л.','Первомайское',['RC210H800D MAX'],true,[0],['part1'], 'Точу втулки и шайбы по образцу или эскизу.','tg'],
- ['Максим В.','Москва',['WM210H400','BF20M'],true,[1,0],['part2','part4'],'Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
+ ['Максим В.','Москва',['WM210H400','BF20M'],true,[1,0],['knob','part2','part4'],'Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
  ['Олег Н.','Саров',['WX360K1000 MAX'],true,[0],['shop1','part3'],'Работаю с латунью и сталью. Точу штуцеры и переходники.','vk'],
  ['Кирилл П.','Приозерск',['RC210F400'],true,[0],['master1','part5'],'Покажу, как выставить заготовку и проверить биение индикатором.','both'],
  ['Егор Д.','Миасс',['RC210H600'],true,[0],['part4'],'Занимаюсь мелкими токарными работами.','tg'],
- ['Виктор А.','Людиново',['RC210F600'],false,[0]],
- ['Леонид Р.','Владимир',['RC280H660D MAX','WM210H400'],true,[]],
- ['Фёдор С.','Обнинск',['RC210F400'],false,[]],
- ['Денис К.','Казань',['WX360K1000 MAX','RC210F600'],true,[0],['shop2'],'Покажу мастерскую и расскажу о выборе оснастки.','vk'],
- ['Вадим Ю.','Калуга',['RC210F400','RC210H600'],false,[0]],
- ['Глеб Т.','Нижний Тагил',['RC210F400','WM210H400'],true,[]],
- ['Борис М.','Новосибирск',['RC280H660D MAX'],true,[]],
- ['Иван А.','Самара',['RC250H550'],true,[0],[], '', 'tg'],
- ['Андрей П.','Пермь',['BF13'],true,[1]],
- ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],[], 'Фрезерую пазы, режу стальной прокат в размер.', 'both'],
- ['Артур М.','Уфа',['BF32ML'],false,[1],[],'','vk'],
- ['Сергей К.','Тула',['GFW5012'],true,[2]]
+ ['Виктор А.','Людиново',['RC210F600'],false,[0],['rings']],
+ ['Леонид Р.','Владимир',['RC280H660D MAX','WM210H400'],true,[],['bushings']],
+ ['Фёдор С.','Обнинск',['RC210F400'],false,[],['sprocket']],
+ ['Денис К.','Казань',['WX360K1000 MAX','RC210F600'],true,[0],['shaft','shop2'],'Покажу мастерскую и расскажу о выборе оснастки.','vk'],
+ ['Вадим Ю.','Калуга',['RC210F400','RC210H600'],false,[0],['gauge']],
+ ['Глеб Т.','Нижний Тагил',['RC210F400','WM210H400'],true,[],['handle']],
+ ['Борис М.','Новосибирск',['RC280H660D MAX'],true,[],['housing']],
+ ['Иван А.','Самара',['RC250H550'],true,[0],['clamp'], '', 'tg'],
+ ['Андрей П.','Пермь',['BF13'],true,[1],['brass']],
+ ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],['nuts','round'], 'Фрезерую пазы, режу стальной прокат в размер.', 'both'],
+ ['Артур М.','Уфа',['BF32ML'],false,[1],['plate'],'','vk'],
+ ['Сергей К.','Тула',['GFW5012'],true,[2],['tubes']]
 ].map(([name,city,machines,ready,works,images=[],text='',social=''],i)=>({
  id:i+1,name,city,machines,ready,works,images,text,
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
@@ -112,24 +112,69 @@ function identity(o){
 function tags(o,isOrder=order){
  return `<div class="tags">${(isOrder?o.works.map(i=>badges[i]):o.ready?['Тест-драйв']:[]).map(t=>`<span>${t}</span>`).join('')}</div>`;
 }
-function photos(o,isOrder=order){
- const own=o.images.map(id=>({src:media(id),label:id.startsWith('part')?'Пример работы':id.startsWith('master')?'Мастер у станка':'Мастерская',part:id.startsWith('part')}));
+// Examples illustrate a type of operation, not a verified commission by this owner.
+const workExamples={
+ part1:[0,'Втулка с буртом и шайба'], part2:[1,'Кронштейн с фрезерованным карманом'],
+ part3:[0,'Штуцеры и переходники'], part4:[0,'Гайки с ромбической накаткой'],
+ part5:[0,'Проверка биения шестерни'], rings:[0,'Кольца под подшипники'],
+ bushings:[0,'Новая и изношенная втулки'], sprocket:[0,'Звёздочка после расточки'],
+ shaft:[0,'Обработка вала'], gauge:[0,'Контроль биения латунной детали'],
+ knob:[0,'Рукоятка с накаткой'], housing:[0,'Расточка крышки электродвигателя'],
+ clamp:[0,'Струбцина с винтовым зажимом'], handle:[0,'Алюминиевая рукоятка'],
+ nuts:[1,'Т-образные сухари для пазов стола'],
+ brass:[1,'Латунная деталь с пазом',true], round:[2,'Распил стального круга',true],
+ plate:[1,'Фрезерованная плита',true], tubes:[2,'Распил профильной трубы',true]
+};
+const workThumb=id=>'media/work/thumb/'+id+'.webp';
+const operation=name=>groups.findIndex(series=>series.includes(family(name)));
+function photos(o){
+ const own=o.images.map(id=>{
+  if(!workExamples[id])return {src:media(id),label:id.startsWith('master')?'Мастер у станка':'Мастерская'};
+  const [type,label,illustration]=workExamples[id];
+  const src=id.startsWith('part')?media(id):'media/work/'+id+'.webp';
+  return {id,type,label,illustration,src,thumb:workThumb(id)};
+ });
  const catalog=o.machines.map(name=>({src:equipmentPhoto(name),label:name,catalog:true}));
  const extra=o.machines.flatMap(name=>[2,3].map(n=>({src:catalogImages[name.toLowerCase().replaceAll(' ','')+'-'+n+'.webp'],label:name,catalog:true})).filter(p=>p.src));
- if(isOrder) own.sort((a,b)=>Number(b.part)-Number(a.part));
- else if(own.every(p=>p.part))return [...catalog,...own,...extra];
- return [...own,...catalog,...extra];
+ const filter=order?workNames.indexOf(workField.value):types.indexOf(typeField.value);
+ const series=order?'':seriesField.value;
+ const model=catalog.find(s=>series?family(s.label)===series:operation(s.label)===filter)||catalog[0];
+ const part=own.find(p=>p.type===operation(model.label));
+ const pair=order?[part,model]:[model,part];
+ return [...pair,...own.filter(s=>s!==part),...catalog.filter(s=>s!==model),...extra];
+}
+
+// Visible bounds in the original catalog frames, including space for handles and stands.
+// Cropping is confined to the card. Opening it always shows the original photograph.
+const modelFrames={
+ 'RC210H800D MAX':[205,110,1215,770], WM210H400:[286,322,1125,632],
+ RC210F400:[122,158,430,250,1073], RC210H600:[323,303,1030,538],
+ RC210F600:[110,234,1490,650], 'RC210H400D MAX':[350,65,1000,930],
+ 'RC280H660D MAX':[145,42,1390,1032], RC250H550:[195,229,1290,660],
+ 'WX360K1000 MAX':[288,48,1105,1025], BF13:[428,55,820,1010],
+ BF20M:[524,0,730,1050], BF28ML:[344,83,918,935], BF32ML:[380,85,922,948],
+ GFW5012:[414,78,854,1020]
+};
+function collage(o,shots,interactive=true){
+ const model=shots.find(s=>s.catalog),part=shots.find(s=>s.thumb);
+ const [x,y,w,h,sourceWidth=1680]=modelFrames[model.label];
+ const crop=`width:${sourceWidth/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;
+ const tag=interactive?'button':'span';
+ const attrs=shot=>interactive?`data-owner="${o.id}" data-start="${shots.indexOf(shot)}" aria-label="${esc(shot.label)} — ${o.name}"`:'';
+ return `<span class="duo">
+  <${tag} class="duo-machine cover" ${attrs(model)}>
+   <span class="model-space" style="--ratio:${w/h}"><span class="model-frame"><img loading="lazy" decoding="async" style="${crop}" src="${model.src}" alt=""></span></span>
+  </${tag}>
+  <${tag} class="duo-work" ${attrs(part)}><img loading="lazy" decoding="async" data-work="${part.id}" src="${part.thumb}" alt=""></${tag}>
+ </span>`;
 }
 function card(o,sample=false){
- const shots=photos(o,sample||order);
- const lead=shots[0];
- return `<article class="master ${lead.catalog?'basic':'rich'}">
+ const shots=photos(o);
+ return `<article class="master">
  <div class="picture">
- <button class="cover ${lead.catalog?'show-catalog':''}" data-start="0" data-owner="${o.id}" aria-label="Фото и анкета — ${o.name}">
-  <img loading="lazy" src="${lead.src}" alt="${lead.label}">
-  <small>${icon('photos',14)} <span>1 / ${shots.length}</span></small>
- </button>
- ${!sample&&shots.length>1?`<button class="next-shot" data-next="${o.id}" aria-label="Следующее фото — ${o.name}">${icon('right',16)}</button>`:''}
+  ${collage(o,shots)}
+  <small class="shot-count">${icon('photos',14)} <span>${shots.length}</span></small>
+  ${!sample&&shots.length>1?`<button class="next-shot" data-next="${o.id}" aria-label="Следующее фото — ${o.name}">${icon('right',16)}</button>`:''}
  </div>
  <div class="info"><button data-owner="${o.id}" class="who">${identity(o)}${icon('arrowOut',19)}</button>
  ${tags(o,sample||order)}
@@ -137,7 +182,21 @@ function card(o,sample=false){
  <p>${o.text||(sample?copy.order:content).fallback}</p></div>
  ${sample?'':contacts(o,true)}</article>`;
 }
-const atlas=makeMasterMap($('#map'),id=>profile(getOwner(id)));
+function nextShot(button){
+ const picture=button.parentElement,duo=$('.duo',picture);
+ const owner=getOwner(button.dataset.next), shots=photos(owner);
+ const prev=$('.single-shot',picture);
+ const index=prev?Number(prev.dataset.start)+1:0;
+ if(prev)prev.remove();
+ duo.hidden=index<shots.length;
+ if(duo.hidden){
+  const shot=shots[index];
+  duo.insertAdjacentHTML('beforebegin',`<button class="cover single-shot ${shot.catalog?'show-catalog':''}" data-owner="${owner.id}" data-start="${index}" aria-label="${esc(shot.label)} — ${owner.name}"><img src="${shot.src}" alt=""></button>`);
+ }
+ $('.shot-count span',picture).textContent=duo.hidden?(index+1)+' / '+shots.length:shots.length;
+ button.setAttribute('aria-label',(index===shots.length-1?'Показать коллаж':'Следующее фото')+' — '+owner.name);
+}
+const atlas=makeMasterMap($('#map'),id=>profile(getOwner(id)),o=>collage(o,photos(o),false));
 function options(arr,label){return `<option value="">${label}</option>`+arr.map(s=>`<option>${s}</option>`).join('')}
 const typeField=$('#type'), seriesField=$('#series'), cityField=$('#city'), workField=$('#work'), readyField=$('#ready');
 typeField.innerHTML=options(types,'Все станки');
@@ -214,11 +273,12 @@ function refresh(){
  $('.go-list').toggleAttribute('href',!!n);
  if(n)$('.go-list').href='#results';
  const pins=hits.map(o=>({
-  ...o, photos:[photos(o)[0].src],
+  ...o,
   summary:order?o.works.map(i=>workNames[i]).join(' · '):[...new Set(o.machines.map(family))].map(s=>'Серия '+s).join(' · ')
  }));
  atlas.update(pins,hits.find(o=>o.id===9)?.id||hits[0]?.id);
  $('#list').innerHTML=n?hits.map(o=>card(o)).join(''):`<div class="empty">${content.empty.join(' ')} <button class="text-btn" data-reset>Сбросить фильтры</button></div>`;
+ $('#sample').innerHTML='<small>Пример заполненной анкеты</small>'+card(owners[1],true);
  revealCards(6);
  rail();
 }
@@ -251,7 +311,7 @@ function switchMode(mode,write=false){
   showcase.classList.remove('production');
   graphiteScene(showcase,owners);
   if(order) $('.machine',showcase).outerHTML='<img class="machine parts" src="media/parts.png" alt="Вал, втулка, шестерня и кронштейн">';
- }
+ }else showProductionPhoto(mode);
  reset();
 }
 $('.filters').onchange=e=>{if(e.target===typeField)seriesOptions();refresh()};
@@ -274,21 +334,10 @@ document.addEventListener('click',e=>{
  if(d.view)view(d.view);
  if(d.reset!==undefined)reset();
  if(d.owner)gallery(getOwner(d.owner),Number(d.start)||0);
- if(d.next){
-  const cover=$('.cover',b.parentNode);
-  const shots=photos(getOwner(d.next));
-  const index=(Number(cover.dataset.start)+1)%shots.length;
-  const shot=shots[index];
-  cover.dataset.start=index;
-  cover.classList.toggle('show-catalog',!!shot.catalog);
-  $('img',cover).src=shot.src;
-  $('img',cover).alt=shot.label;
-  $('small span',cover).textContent=(index+1)+' / '+shots.length;
- }
+ if(d.next)nextShot(b);
  if(d.contact)connect(getOwner(d.id),d.contact);
 });
 $('#perks').innerHTML=perks.map(feature).join('');
-$('#sample').innerHTML='<small>Пример заполненной анкеты</small>'+card(owners[1],true);
 function route(){
  const params=new URLSearchParams(location.search);
  const mode=params.has('detal')?'order':'drive';

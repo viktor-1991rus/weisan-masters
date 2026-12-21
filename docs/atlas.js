@@ -17,7 +17,7 @@
     return node;
   };
 
-  window.makeMasterMap = function makeMasterMap(root, onOpen) {
+  window.makeMasterMap = function makeMasterMap(root, onOpen, renderCover) {
     root.classList.add('weisan-map');
     root.setAttribute('role','region');
     root.setAttribute('aria-label','Карта владельцев WEISAN. Перемещайтесь стрелками, меняйте масштаб клавишами плюс и минус. Для выбора метки нажмите Tab.');
@@ -307,9 +307,7 @@
       if (restore) source.focus({preventScroll:true});
     }
     function renderOwner(container, owner, withCity) {
-      const photo = create('img','',container);
-      photo.alt = '';
-      photo.src = owner.photos[0];
+      container.insertAdjacentHTML('beforeend', renderCover(owner));
       const detail = create('span','wm-summary',container);
       if (withCity) create('small','',detail).textContent = owner.city;
       create('b','',detail).textContent = owner.name;

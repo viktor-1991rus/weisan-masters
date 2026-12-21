@@ -30,7 +30,7 @@ function gallery(o,index=0,big=false){
  const d=modal(big?'Фотографии':o.name+' · '+o.city,`
  <div class="gallery">
   <button class="hero-shot" aria-label="${big?'Закрыть фотографию':'Увеличить фотографию'}"><img alt="">${icon(big?'minus':'zoom')}</button>
-  <div class="thumbs">${shots.map((s,i)=>`<button aria-label="${s.label}, фото ${i+1}" data-photo="${i}"><img src="${s.src}" alt=""></button>`).join('')}</div>
+  <div class="thumbs">${shots.map((s,i)=>`<button aria-label="${s.label}, фото ${i+1}" data-photo="${i}"><img src="${s.thumb||s.src}" alt=""></button>`).join('')}</div>
   <div class="caption"></div>
  </div>
  ${big?'':`<div class="bio">
@@ -41,12 +41,12 @@ function gallery(o,index=0,big=false){
   <div class="machine-list">${o.machines.map(name=>`<span>${icon('lathe',18)}${name}</span>`).join('')}</div>
   ${!order&&o.works.length?`<h3>Работы на заказ</h3><p>${o.works.map(i=>workNames[i]).join(' · ')}</p>`:''}
   <h3>Связаться с мастером</h3>${contacts(o)}
-  <p class="note">Демонстрационная анкета. Фотографии из каталога и раздела «Ваши истории» WEISAN.</p></div>`}`,big?'large':'profile');
+  <p class="note">Демонстрационная анкета. Примеры деталей подобраны по типу обработки. Фото из каталога и раздела «Ваши истории» WEISAN.</p></div>`}`,big?'large':'profile');
  function display(n){
   index=(n+shots.length)%shots.length;
   const shot=shots[index], img=$('.hero-shot img',d);
   img.src=shot.src;img.alt=shot.label;
-  $('.caption',d).textContent=`${index+1} / ${shots.length}  ·  ${shot.catalog?'Фото из каталога WEISAN':shot.label}`;
+  $('.caption',d).textContent=`${index+1} / ${shots.length}  ·  ${shot.catalog?shot.label+' · Каталог WEISAN':shot.label+(shot.illustration?' · ИИ-иллюстрация':shot.thumb?' · Пример работы':'')}`;
   $$('[data-photo]',d).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
  }
  $$('[data-photo]',d).forEach((b,i)=>b.onclick=()=>display(i));

@@ -36,7 +36,7 @@ function gallery(o,index=0,big=false){
  ${big?'':`<div class="bio">
   ${tags(o)}
   <h3>${order?'О работе мастера':'Опыт владельца'}</h3>
-  <p>${o.text||content.fallback}</p>
+  <p>${o.text||o.specialty||content.fallback}</p>
   <h3>Оборудование</h3>
   <div class="machine-list">${o.machines.map(name=>`<span>${icon('lathe',18)}${name}</span>`).join('')}</div>
   ${!order&&o.works.length?`<h3>Работы на заказ</h3><p>${o.works.map(i=>workNames[i]).join(' · ')}</p>`:''}

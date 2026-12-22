@@ -73,16 +73,29 @@ function workshopSlides(stage,controls,counter,symbols){
  const file=i=>'media/hero/owners/'+photos[i][0]+(mobile.matches?'-sm':'')+'.webp';
  const wrap=i=>(i+photos.length)%photos.length;
 
+ // Для портретов подгружаем продолжение мастерской. Поверх всегда лежит оригинал.
+ function prepare(index,priority){
+  const [id,alt]=photos[index];
+  const img=new Image();
+  img.fetchPriority=priority;
+  img.alt=alt;
+  img.draggable=false;
+  img.src=file(index);
+  let room;
+  if(['07','08','10'].includes(id)){
+   room=new Image();
+   room.alt='';
+   room.fetchPriority=priority;
+   room.src='media/hero/owners/'+id+'-bg.webp';
+  }
+  return {img,room};
+ }
  function schedule(){
   clearTimeout(timer);
   if(!enabled||paused||!visible||document.hidden||gesture||current<0||target!==current)return;
   // Подготавливаем только один следующий кадр, когда галерея видна.
   const upcoming=wrap(current+1);
-  if(preload?.getAttribute('src')!==file(upcoming)){
-   preload=new Image();
-   preload.fetchPriority='low';
-   preload.src=file(upcoming);
-  }
+  if(preload?.img.getAttribute('src')!==file(upcoming))preload=prepare(upcoming,'low');
   timer=setTimeout(()=>show(upcoming),4000);
  }
  async function show(index,instant=false,attempt=0){
@@ -90,15 +103,11 @@ function workshopSlides(stage,controls,counter,symbols){
   const ticket=++request;
   target=index;
   const src=file(index);
-  const img=preload?.getAttribute('src')===src?preload:new Image();
+  const {img,room}=preload?.img.getAttribute('src')===src?preload:prepare(index,current<0?'high':'auto');
   preload=null;
-  img.alt=photos[index][1];
-  img.draggable=false;
-  if(!img.hasAttribute('src')){
-   img.fetchPriority=current<0?'high':'auto';
-   img.src=src;
-  }
-  try{await img.decode()}catch{
+  try{
+   await Promise.all([img.decode(),room?.decode().catch(()=>null)]);
+  }catch{
    if(ticket!==request)return;
    if(attempt+1<photos.length)return show(wrap(index+1),instant,attempt+1);
    target=current;
@@ -108,17 +117,32 @@ function workshopSlides(stage,controls,counter,symbols){
   const frame=document.createElement('div');
   frame.className='workshop-frame';
   frame.dataset.photo=photos[index][0];
-  frame.style.setProperty('--shot','url("'+src+'")');
-  frame.append(img);
-  const old=stage.lastElementChild;
-  if(old){
-   while(stage.firstElementChild!==old)stage.firstElementChild.remove();
-   old.setAttribute('aria-hidden','true');
+  if(room?.naturalWidth){
+   const print=document.createElement('span');
+   print.className='extended-photo';
+   print.style.backgroundImage='url("'+room.getAttribute('src')+'")';
+   print.append(img);
+   frame.append(print);
+  }else frame.append(img);
+  frame.style.setProperty('--shot','url("'+(room?.naturalWidth?room.getAttribute('src'):src)+'")');
+  // При быстром свайпе сохраняем более заметный из двух кадров под новым.
+  if(stage.children.length===2){
+   const incoming=stage.lastElementChild;
+   const transition=incoming.getAnimations()[0];
+   if(transition && transition.effect.getComputedTiming().progress<.5){
+    incoming.remove();
+    transition.cancel();
+   }else{
+    transition?.finish();
+    stage.firstElementChild.remove();
+   }
   }
+  const old=stage.lastElementChild;
+  old?.setAttribute('aria-hidden','true');
   stage.append(frame);
   if(old&&!instant&&!motion.matches){
    const fade=frame.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-in-out'});
-   fade.finished.then(()=>old.remove(),()=>old.remove());
+   fade.onfinish=()=>old.remove();
   }else old?.remove();
   if(index!==current){
    describe(index);

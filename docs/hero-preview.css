@@ -12,7 +12,7 @@
  position:absolute;inset:0 max(0px,50% - 880px) 0 auto;width:min(66vw,1120px);
  min-height:0;border-radius:0;background:transparent;pointer-events:none;
 }
-.hero-stage #showcase picture{
+.hero-stage #showcase :is(picture,.drive-photo){
  position:absolute;inset:0;display:block;transition:opacity .32s ease,visibility .32s;
 }
 body:not([data-mode=order]) .order-photo,body[data-mode=order] .drive-photo{visibility:hidden;opacity:0}
@@ -22,7 +22,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 .hero-stage .primary .mode-copy{text-align:center}
 .hero-stage .modes button:active{transform:none}
 /* Затухание яркости и локальное размытие стыка работают независимо. */
-#showcase picture{
+#showcase :is(picture,.drive-photo){
  --left-edge:linear-gradient(90deg,transparent 1%,#00000004 8%,#00000010 15%,#0000002e 22%,#00000064 29%,#000000ae 36%,#000000e0 43%,#000000fa 50%,black 58%);
  --vertical:linear-gradient(180deg,#0009,#000e 13%,black 24% 58%,#000000f2 65%,#000000c2 73%,#00000064 81%,#00000020 89%,transparent 99%);
  --right-edge:linear-gradient(270deg,#000a,black 15%);
@@ -31,7 +31,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
  isolation:isolate;overflow:hidden;
  mask-image:var(--left-edge),var(--vertical),var(--right-edge);mask-composite:intersect;
 }
-#showcase picture:before{
+#showcase :is(picture,.drive-photo):before{
  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
  backdrop-filter:blur(var(--radius));-webkit-backdrop-filter:blur(var(--radius));
  mask-image:var(--feather),linear-gradient(transparent 72%,#0002 80%,#000a 91%,black);
@@ -39,9 +39,8 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 #showcase .drive-photo{
  --feather:linear-gradient(90deg,black 11%,#000e 20%,#0009 27%,#0003 35%,transparent 44%);
 }
-#showcase .drive-photo img{object-position:64% bottom;filter:brightness(1.075) saturate(.95)}
 #showcase .order-photo img{object-position:51% center;filter:none}
-#showcase picture:after{
+#showcase :is(picture,.drive-photo):after{
  content:"";position:absolute;inset:0;z-index:2;background:url(media/hero/grain.jpg) repeat 0 0/250px 250px;
  mix-blend-mode:overlay;opacity:.10;filter:grayscale(1);
 }
@@ -98,7 +97,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
  .hero-stage .actions>*{min-height:54px}
 }
 @media(min-width:1500px){
- #showcase picture{--right-edge:linear-gradient(270deg,transparent,#0002 4%,#0009 12%,#000e 21%,black 29%)}
+ #showcase :is(picture,.drive-photo){--right-edge:linear-gradient(270deg,transparent,#0002 4%,#0009 12%,#000e 21%,black 29%)}
 
 }
 @media(min-width:761px) and (max-width:1060px){
@@ -132,14 +131,13 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
  .hero-stage h1,.hero-stage .intro-copy p{grid-area:auto;grid-column:1}
  .hero-stage h1{max-width:none;font-size:clamp(19px,5vw,25px);text-wrap:balance;align-self:end}
  .hero-stage #showcase{position:relative;inset:auto;grid-row:2/4;grid-column:2;width:auto;margin:-20px -18px -20px -46%;height:auto;align-self:stretch}
- #showcase picture{
+ #showcase :is(picture,.drive-photo){
   --vertical:linear-gradient(180deg,transparent,#0005 7%,#000d 16%,black 25% 63%,#000c 73%,#0005 87%,transparent);
   --left-edge:linear-gradient(90deg,transparent 7%,#0000000a 19%,#00000034 29%,#00000092 40%,#000000e0 50%,black 59%);
   --right-edge:linear-gradient(black,black);
  }
- #showcase .drive-photo img{object-position:62% bottom;translate:0 -5%;mask-image:linear-gradient(black 92%,transparent)}
  #showcase .order-photo img{object-position:49% center}
- .hero-stage #showcase picture{
+ .hero-stage #showcase :is(picture,.drive-photo){
   --feather:linear-gradient(90deg,black 15%,#000d 25%,#0006 36%,transparent 48%);
   --radius:11px;
  }
@@ -171,4 +169,74 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 @media(min-width:570px) and (max-width:760px){
  .hero-stage #showcase{min-height:46vw;margin-left:-29%}
  .hero-stage h1{align-self:end}
+}
+
+/* Контур и размытие остаются неподвижными во время смены кадров. */
+#showcase .drive-photo{
+ container-type:size;user-select:none;touch-action:pan-y pinch-zoom;
+ transition:opacity .4s ease,visibility .4s;
+}
+body[data-mode=drive] #showcase .drive-photo{pointer-events:auto;cursor:grab}
+body[data-mode=drive] #showcase .drive-photo:active{cursor:grabbing}
+.workshop-frame{
+ position:absolute;inset:0;background:#101c29;pointer-events:none;
+ --width:136cqh;--right:0%;--focus:64% 0%;--edge:17%;--top:0%;--start:0%;--bottom:100%;
+}
+/* Для узких оригиналов продолжаем фон тем же снимком за мягкой границей. */
+.workshop-frame:before{
+ content:"";position:absolute;inset:-10%;background:var(--shot) center/cover;
+ filter:blur(36px) brightness(.58);
+}
+#showcase .workshop-frame img{
+ inset:var(--top) var(--right) auto auto;width:min(var(--width),100% - var(--right));height:var(--height,100%);
+ object-position:var(--focus);filter:brightness(1.075) saturate(.95);
+ mask-image:linear-gradient(90deg,transparent,black var(--edge),black var(--end,100%),transparent),
+  linear-gradient(transparent,black var(--start),black var(--bottom),transparent);mask-composite:intersect;
+}
+.workshop-frame[data-photo="02"]{--focus:66% 70%;--width:144cqh}
+.workshop-frame[data-photo="03"]{--focus:48% 0%;--width:150cqh}
+.workshop-frame[data-photo="05"]{--focus:58% 64%;--width:130cqh}
+.workshop-frame[data-photo="06"]{--focus:52% 12%;--width:146cqh}
+.workshop-frame[data-photo="07"]{--focus:56% 39%;--width:92cqh;--right:6%;--end:89%;--edge:24%}
+.workshop-frame[data-photo="08"]{--focus:63% 0%;--width:81cqh;--right:7%;--end:90%;--top:4%;--start:7%;--edge:22%}
+.workshop-frame[data-photo="10"]{--focus:45% 21%;--width:83cqh;--right:8%;--end:83%;--edge:25%}
+@media(min-width:1500px){
+ .workshop-frame:is([data-photo="01"],[data-photo="02"],[data-photo="05"]){--right:6%;--end:94%}
+}
+@container (aspect-ratio < 6/5){
+ .workshop-frame:is([data-photo="01"],[data-photo="02"]){--focus:80% 0%;--height:87%;--top:4%;--start:8%;--bottom:84%}
+ .workshop-frame[data-photo="03"]{--top:4%;--start:6%}
+ .workshop-frame[data-photo]{--right:0%;--end:100%}
+ .workshop-frame[data-photo="10"]{--focus:35% 20%}
+}
+.workshop-controls{grid-template-columns:1fr auto;align-items:center}
+.frame-actions{display:flex;align-items:center;height:0;gap:4px;pointer-events:auto}
+.frame-actions button{
+ display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+ color:#ecf6ff;background:#0d203652;border:1px solid #d5e8ff50;
+}
+.frame-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.frame-actions .playback svg{width:16px;stroke-width:2.6}
+.frame-actions button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(hover:hover){
+ .frame-actions button:hover{background:#e8f4fd;color:#14283a}
+}
+@media(max-width:760px){
+ .workshop-frame[data-photo="01"]{--height:84%;--top:9%;--start:10%;--bottom:84%;--focus:80% 0%}
+ .workshop-frame[data-photo="02"]{--height:94%;--top:0%;--focus:80% 50%;--bottom:86%}
+ .workshop-frame[data-photo="03"]{--top:11%;--height:88%;--start:7%;--bottom:90%}
+ .workshop-frame[data-photo="07"]{--focus:60% 22%}
+ .workshop-frame[data-photo="08"]{--top:10%;--height:91%;--start:8%;--bottom:90%}
+ .workshop-frame[data-photo="10"]{--focus:45% 17%}
+ .workshop-frame[data-photo="03"],.workshop-frame[data-photo="08"]{--focus:42% 0%}
+ .workshop-frame[data-photo="10"]{--right:0%;--end:100%}
+ .frame-actions button{width:38px;height:38px}
+}
+@media(max-width:365px){
+ .frame-actions{gap:2px}
+ .workshop-controls .spec small{font-size:10px}
+ .workshop-controls .spec svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #showcase .drive-photo{transition:none}
 }

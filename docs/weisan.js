@@ -281,10 +281,11 @@ function refresh(){
  }
  rendered=true;
 }
-setupHero(copy);
+const setHeroMode=setupHero(copy);
 function switchMode(mode,write=false){
  order=mode==='order';content=copy[mode];
  document.body.dataset.mode=mode;
+ setHeroMode(mode);
  if(write&&location.protocol!=="file:"){
   const u=new URL(location.href);
   if(order)u.searchParams.set('detal','');else u.searchParams.delete('detal');

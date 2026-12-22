@@ -233,18 +233,21 @@
         const size = width<680 ? 11 : 13;
         ctx.font = '700 '+size+'px Montserrat, Arial, sans-serif';
         const h = current?13:9;
-        const below = y+(cluster?26:9)+h;
-        const above = y-(cluster?26:43)-h;
+        const below = y+(cluster?31:12)+h;
+        const above = y-(cluster?31:47)-h;
         const mid = y-(cluster?0:20);
         const names = [cityName];
         if (width<680 && shortNames[cityName]) names.push(shortNames[cityName]);
         for (const text of names) {
           const w = Math.ceil(ctx.measureText(text).width/2)+(current?10:4);
           const edge = clamp(x,w+5,width-w-5);
-          const sites = [[x,below],[x-27-w,mid],[x+27+w,mid],[x,above],
-            [edge,below],[edge,above],[x-w+12,below],[x+w-12,below],
-            [x-w+12,above],[x+w-12,above],[x,above-9],[x-10,above-9],
-            [x+10,above-9],[x-w,above],[x+w,above],[x-w,below],[x+w,below]];
+          // Сохраняем вертикальную связь подписи с меткой, даже у края карты.
+          const sites = [[x,below],[edge,below],[x,above],[edge,above]];
+          // Боковая подпись рядом с чужой точкой выглядит как её название.
+          for(const px of [x-27-w,x+27+w]){
+            if(visible.every(g=>g.x===x && g.y===y ||
+              Math.hypot(Math.max(0,Math.abs(px-g.x)-w),mid-g.y)>48))sites.push([px,mid]);
+          }
           const site = sites.find(([px,py]) => free(px-w,py-h,px+w,py+h));
           if (!site) continue;
           const [px,py] = site;

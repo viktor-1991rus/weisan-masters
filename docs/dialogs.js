@@ -27,8 +27,9 @@ function modal(title,body,kind=''){
 }
 function gallery(o,index=0,big=false){
  const shots=photos(o);
+ const hasPhotos=shots.some(s=>!s.catalog);
  const d=modal(big?'Фотографии':o.name+' · '+o.city,`
- <div class="gallery">
+ <div class="gallery" ${hasPhotos?'':'hidden'}>
   <button class="hero-shot" aria-label="${big?'Закрыть фотографию':'Увеличить фотографию'}"><img alt="">${icon(big?'minus':'zoom')}</button>
   <div class="thumbs">${shots.map((s,i)=>`<button aria-label="${s.label}, фото ${i+1}" data-photo="${i}"><img src="${s.thumb||s.src}" alt=""></button>`).join('')}</div>
   <div class="caption"></div>
@@ -40,17 +41,37 @@ function gallery(o,index=0,big=false){
   <h3>Оборудование</h3>
   <div class="machine-list">${o.machines.map(name=>`<span>${icon('lathe',18)}${name}</span>`).join('')}</div>
   ${!order&&o.works.length?`<h3>Работы на заказ</h3><p>${o.works.map(i=>workNames[i]).join(' · ')}</p>`:''}
-  <h3>Связаться с мастером</h3>${contacts(o)}
-  <p class="note">Демонстрационная анкета. Примеры деталей подобраны по типу обработки. Фото из каталога и раздела «Ваши истории» WEISAN.</p></div>`}`,big?'large':'profile');
+
+  <p class="note">Демонстрационная анкета. Примеры деталей подобраны по типу обработки. Фотографии с карты, из каталога и раздела «Ваши истории» WEISAN.</p></div>`}`,big?'large':'profile');
+ if(!big){
+  d.insertAdjacentHTML('beforeend',contacts(o));
+  if(!hasPhotos){
+   d.classList.add('no-photos');
+   $('.gallery',d).remove();
+   return;
+  }
+ }
  function display(n){
   index=(n+shots.length)%shots.length;
   const shot=shots[index], img=$('.hero-shot img',d);
   img.src=shot.src;img.alt=shot.label;
-  $('.caption',d).textContent=`${index+1} / ${shots.length}  ·  ${shot.catalog?shot.label+' · Каталог WEISAN':shot.label+(shot.illustration?' · ИИ-иллюстрация':shot.thumb?' · Пример работы':'')}`;
+  $('.caption',d).textContent=`${index+1} / ${shots.length}  ·  ${shot.catalog?shot.label+' · Каталог WEISAN':shot.label+(shot.type!==undefined?' · Пример работы':'')}`;
+  const active=$('[data-photo="'+index+'"]',d);
+  const strip=$('.thumbs',d);
+  strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
   $$('[data-photo]',d).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
  }
  $$('[data-photo]',d).forEach((b,i)=>b.onclick=()=>display(i));
  $('.hero-shot',d).onclick=()=>big?d.close():gallery(o,index,true);
+ let start;
+ const hero=$('.hero-shot',d);
+ hero.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+ hero.addEventListener('touchend',e=>{
+  if(!start)return;
+  const end=e.changedTouches[0], dx=end.clientX-start.clientX;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(end.clientY-start.clientY))display(index+(dx<0?1:-1));
+  start=null;
+ },{passive:true});
  d.onkeydown=e=>{
   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();display(index+(e.key==='ArrowRight'?1:-1))}
  };
@@ -112,7 +133,7 @@ function chat(o){
 const rewardText='Кэшбэк 1% от суммы покупки, но не меньше 2 000 ₽, — за каждый тест-драйв, после которого гость купил станок WEISAN. Во время встречи попросите его назвать менеджеру WEISAN вашу фамилию — так мы узнаем, что он пришёл от вас.';
 const sent='Когда мы одобрим анкету, ваша мастерская появится на карте.';
 function cabinet(){
- const ids=Object.keys(user.messages);
+ const ids=Object.keys(user.messages).filter(id=>getOwner(id));
  const app=user.application;
  const d=modal('Личный кабинет',`<div class="bar"><h3>${esc(user.name)}</h3><button class="text-btn" data-logout>Выйти</button></div>
  <h3>Моя мастерская</h3>

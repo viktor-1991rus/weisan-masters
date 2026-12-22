@@ -17,37 +17,36 @@ const equipmentPhoto = name => name==='WX360K1000 MAX'?'media/360.webp':
  catalogImages[name.toLowerCase().replaceAll(' ','')+'-1.webp'] || 'media/'+family(name)+'.webp';
 const media = id => 'media/'+id+'.jpg';
 // Демонстрационные данные. Социальные профили реальных людей не подключены.
-// Миниатюры https://randomuser.me/api/portraits/men/ для демонстрационных анкет.
-const demoPortraits=[36,29,21,41,32,72,24,43,75,37,10,76,79,19,14,81,31];
+// Публичные снимки map.weisan.ru. В демо сохраняем город владельца.
+// Портреты показываем в аватаре, фото оборудования — в галерее.
+const workshops={'Первомайское':73,'Саров':91,'Приозерск':62,'Людиново':61,'Владимир':49,'Обнинск':79,'Казань':51,'Калуга':70,'Нижний Тагил':90};
+const portraits=[73,91,51];
+const workshopPhoto=city=>'media/owners/master_'+workshops[city]+'.jpg';
 const owners = [
- ['Роман Л.','Первомайское',['RC210H800D MAX'],true,[0],['part1','bushings'],'Втулки и шайбы по образцу','Точу втулки и шайбы по образцу или эскизу.','tg'],
+ ['Иван Е.','Первомайское',['RC210H800D MAX'],true,[0],['part1','bushings'],'Втулки и шайбы по образцу','Точу втулки и шайбы по образцу или эскизу.','tg'],
  ['Максим В.','Москва',['WM210H400','BF20M'],true,[1,0],['knob','p21','part2','nuts','part4'],'Оснастка для мастерской','Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
- ['Олег Н.','Саров',['WX360K1000 MAX'],true,[0],['part3','p27','shop1'],'Штуцеры и переходники','Работаю с латунью и сталью. Точу штуцеры и переходники.','vk'],
- ['Кирилл П.','Приозерск',['RC210F400'],true,[0],['part5','rotor','gauge'],'Проточка и проверка биения','Покажу, как выставить заготовку и проверить биение индикатором.','both'],
- ['Егор Д.','Миасс',['RC210H600'],true,[0],['part4','handle'],'Мелкие токарные работы','Занимаюсь мелкими токарными работами.','tg'],
- ['Виктор А.','Людиново',['RC210F600'],false,[0],['rings','p22'],'Кольца и шкивы'],
- ['Леонид Р.','Владимир',['RC280H660D MAX','WM210H400'],true,[],['bushings','p21'],'Втулки и расточка заготовок'],
- ['Фёдор С.','Обнинск',['RC210F400'],false,[],['sprocket','rotor'],'Расточка деталей мотоциклов'],
- ['Денис К.','Казань',['WX360K1000 MAX','RC210F600'],true,[0],['shaft','p23','shop2'],'Обработка валов и шкивов','Покажу мастерскую и расскажу о выборе оснастки.','vk'],
- ['Вадим Ю.','Калуга',['RC210F400','RC210H600'],false,[0],['gauge','p36'],'Токарные работы по латуни'],
- ['Глеб Т.','Нижний Тагил',['RC210F400','WM210H400'],true,[],['handle','knob'],'Рукоятки с накаткой'],
+ ['Илья Ф.','Саров',['WX360K1000 MAX'],true,[0],['part3','p27'],'Штуцеры и переходники','Работаю с латунью и сталью. Точу штуцеры и переходники.','vk'],
+ ['Дмитрий','Приозерск',['RC210F400'],true,[0],['part5'],'Проточка и проверка биения'],
+ ['Егор Д.','Миасс',['RC210H600'],true,[0],[],''],
+ ['Алексей М.','Людиново',['RC210F600'],false,[0],['rings','p22'],'Кольца и шкивы'],
+ ['Андрей','Владимир',['RC280H660D MAX','WM210H400'],true,[],['bushings','p21'],'Втулки и расточка заготовок'],
+ ['Павел','Обнинск',['RC210F400'],false,[],['sprocket','rotor'],'Расточка деталей мотоциклов'],
+ ['Антон У.','Казань',['WX360K1000 MAX','RC210F600'],true,[0],['shaft','p23'],'Обработка валов и шкивов','Покажу мастерскую и расскажу о выборе оснастки.','vk'],
+ ['Сергей Е.','Калуга',['RC210F400','RC210H600'],false,[0],['gauge','p36'],'Токарные работы по латуни'],
+ ['Сергей З.','Нижний Тагил',['RC210F400','WM210H400'],true,[],['handle','knob'],'Рукоятки с накаткой'],
  ['Борис М.','Новосибирск',['RC280H660D MAX'],true,[],['housing','p24'],'Расточка крышек и шкивов'],
  ['Иван А.','Самара',['RC250H550'],true,[0],['clamp','p47'],'Струбцины и планшайбы','','tg'],
- ['Андрей П.','Пермь',['BF13'],true,[1],['brass','part2'],'Фрезеровка пазов и карманов'],
- ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],['nuts','plate','round','tubes'],'Фрезеровка и распил металла','Фрезерую пазы, режу стальной прокат в размер.','both'],
- ['Артур М.','Уфа',['BF32ML'],false,[1],['plate','brass'],'Фрезеровка плит и пазов','','vk'],
- ['Сергей К.','Тула',['GFW5012'],true,[2],['tubes','round'],'Распил труб и прутка в размер']
+ ['Андрей П.','Пермь',['BF13'],true,[1],['part2','nuts'],'Фрезеровка пазов и карманов'],
+ ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],['nuts','part2','cut'],'Фрезеровка и распил металла','Фрезерую пазы, режу стальной прокат в размер.','both'],
+ ['Артур М.','Уфа',['BF32ML'],false,[1],['nuts','part2'],'Фрезеровка плит и пазов','','vk'],
+ ['Сергей К.','Тула',['GFW5012'],true,[2],['cut'],'Распил труб и прутка в размер']
 ].map(([name,city,machines,ready,works,images,specialty,text='',social=''],i)=>({
  id:i+1,name,city,machines,ready,works,images,specialty,text,
- avatar:demoPortraits[i]?'media/portraits/'+demoPortraits[i]+'.jpg':'',
+ avatar:portraits.includes(workshops[city])?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
 }));
-// Пример по материалам «Ваших историй» WEISAN. Не участвует в поиске и на карте.
-const sampleOwner={
- id:'sample',name:'Алексей С.',city:'Мотомастерская',avatar:media('master1'),
- machines:['RC210F400'],images:['part5','sprocket','p36','master1'],
- specialty:'Токарные работы для мотоциклов',works:[],channels:['site']
-};
+// Для блока владельцев повторно показываем заполненную карточку из выдачи.
+const sampleOwner=owners.find(o=>o.avatar&&o.text&&o.channels.length>1);
 const copy = {
  drive:{
   title:'Тест-драйв станка WEISAN у владельца рядом с вами',
@@ -102,15 +101,14 @@ function feature([symbol,title,body]){
 }
 const contactText = {site:'Написать на сайте',tg:'Написать в Telegram',vk:'Написать ВКонтакте'};
 const channelIcons = {site:'chat',tg:'telegram',vk:'vk'};
-function contacts(o,compact=false) {
- const channels=compact?['site']:o.channels;
- const buttons=channels.map(c=>`<button data-contact="${c}" data-id="${o.id}">
-  ${icon(channelIcons[c],compact?21:17)}${contactText[c]}
+function contacts(o) {
+ const buttons=o.channels.map(c=>`<button type="button" data-contact="${c}" data-id="${o.id}" aria-label="${contactText[c]}" title="${contactText[c]}">
+   ${icon(channelIcons[c],20)}${c==='site'?contactText[c]:''}
  </button>`);
- return `<div class="contacts">${buttons.join('')}</div>`;
+ return `<div class="contacts" role="group" aria-label="Связаться с мастером">${buttons.join('')}</div>`;
 }
 let order=false, content=copy.drive;
-const getOwner=id=>id===sampleOwner.id?sampleOwner:owners.find(o=>o.id===Number(id));
+const getOwner=id=>owners.find(o=>o.id===Number(id));
 const initials=o=>o.name.split(' ').map(s=>s[0]).join('');
 function identity(o){
  const portrait=o.avatar?`<img loading="lazy" src="${o.avatar}" alt="">`:'';
@@ -120,8 +118,9 @@ function identity(o){
 document.addEventListener('error',e=>{
  if(e.target.matches?.('.avatar img'))e.target.remove();
 },true);
-function tags(o,isOrder=order){
- return `<div class="tags">${(isOrder?o.works.map(i=>badges[i]):o.ready?['Тест-драйв']:[]).map(t=>`<span>${t}</span>`).join('')}</div>`;
+function tags(o){
+ const labels=order?o.works.filter(i=>!workField.value||workNames[i]===workField.value).map(i=>badges[i]):o.ready?['Тест-драйв']:[];
+ return labels.length?`<div class="tags">${labels.map(t=>`<span>${t}</span>`).join('')}</div>`:'';
 }
 // Examples illustrate a type of operation, not a verified commission by this owner.
 const workExamples={
@@ -137,72 +136,50 @@ const workExamples={
  p27:[0,'Заглушки с уплотнительными кольцами'], p36:[0,'Латунные жиклёры карбюратора'],
  p47:[0,'Стальная планшайба'], rotor:[0,'Деталь мотоцикла после проточки'],
  nuts:[1,'Т-образные сухари для пазов стола'],
- brass:[1,'Латунная деталь с пазом',true], round:[2,'Распил стального круга',true],
- plate:[1,'Фрезерованная плита',true], tubes:[2,'Распил профильной трубы',true]
+ cut:[2,'Заготовка из шестигранного прутка']
 };
 const workThumb=id=>'media/work/thumb/'+id+'.webp';
 const operation=name=>groups.findIndex(series=>series.includes(family(name)));
 function photos(o){
  const own=o.images.map(id=>{
-  if(!workExamples[id])return {src:media(id),label:id.startsWith('master')?'Мастер у станка':'Мастерская'};
-  const [type,label,illustration]=workExamples[id];
+  if(id==='cut')return {src:workshopPhoto('Обнинск'),label:workExamples[id][1],type:2};
+  const [type,label]=workExamples[id];
   const src=id.startsWith('part')?media(id):'media/work/'+id+'.webp';
-  return {id,type,label,illustration,src,thumb:workThumb(id)};
+  return {id,type,label,src,thumb:workThumb(id)};
  });
- const catalog=o.machines.map(name=>({src:equipmentPhoto(name),label:name,catalog:true}));
- const extra=o.machines.flatMap(name=>[2,3].map(n=>({src:catalogImages[name.toLowerCase().replaceAll(' ','')+'-'+n+'.webp'],label:name,catalog:true})).filter(p=>p.src));
- const filter=order?workNames.indexOf(workField.value):types.indexOf(typeField.value);
- const series=order?'':seriesField.value;
- const model=catalog.find(s=>series?family(s.label)===series:operation(s.label)===filter)||catalog[0];
- const parts=own.filter(p=>p.type===operation(model.label)).slice(0,2);
- const cover=order?[...parts,model]:[model,...parts];
- return [...cover,...own.filter(s=>!parts.includes(s)),...catalog.filter(s=>s!==model),...extra];
+ if(workshops[o.city])own.unshift({src:workshopPhoto(o.city),label:o.avatar?'Владелец в мастерской':'Фото из мастерской'});
+ const type=order?workNames.indexOf(workField.value):types.indexOf(typeField.value);
+ const matches=name=>!order&&seriesField.value?family(name)===seriesField.value:operation(name)===type;
+ const names=[...o.machines].sort((a,b)=>Number(matches(b))-Number(matches(a)));
+ // Первым идёт снимок мастерской, при заказе — деталь выбранного типа.
+ const rank=s=>s.type===undefined?(order?2:0):s.type===type?0:1;
+ if(order)own.sort((a,b)=>rank(a)-rank(b));
+ const catalog=names.map(name=>({src:equipmentPhoto(name),label:name,catalog:true}));
+ return [...own,...catalog];
 }
-
-// Visible bounds in the original catalog frames, including space for handles and stands.
-// Cropping is confined to the card. Opening it always shows the original photograph.
-const modelFrames={
- 'RC210H800D MAX':[205,110,1215,770], WM210H400:[286,322,1125,632],
- RC210F400:[122,158,430,250,1073], RC210H600:[323,303,1030,538],
- RC210F600:[110,234,1490,650], 'RC210H400D MAX':[350,65,1000,930],
- 'RC280H660D MAX':[145,42,1390,1032], RC250H550:[195,229,1290,660],
- 'WX360K1000 MAX':[288,48,1105,1025], BF13:[428,55,820,1010],
- BF20M:[524,0,730,1050], BF28ML:[344,83,918,935], BF32ML:[380,85,922,948],
- GFW5012:[414,78,854,1020]
-};
-function collage(o,shots,interactive=true){
- const model=shots.find(s=>s.catalog);
- const parts=shots.filter(s=>s.thumb).slice(0,2);
- const more=shots.length-1-parts.length;
- const [x,y,w,h,sourceWidth=1680]=modelFrames[model.label];
- const crop=`width:${sourceWidth/w*100}%;left:${-x/w*100}%;top:${-y/h*100}%`;
- const tag=interactive?'button':'span';
- const attrs=(shot,count=0)=>interactive?`data-owner="${o.id}" data-start="${shots.indexOf(shot)}" aria-label="${esc(shot.label)} — ${o.name}${count?', ещё фото: '+count:''}"`:'';
- return `<span class="collage">
-  <${tag} class="machine-photo" data-model="${model.label}" ${attrs(model)}>
-   <span class="model-space" style="--ratio:${w/h}"><span class="model-frame"><img loading="lazy" decoding="async" style="${crop}" src="${model.src}" alt=""></span></span>
-  </${tag}>
-  ${parts.map((part,i)=>{
-   const count=interactive&&i===parts.length-1?more:0;
-   return `<${tag} class="work-photo" ${attrs(part,count)}>
-    <img loading="lazy" decoding="async" data-work="${part.id}" src="${part.thumb}" alt="">
-    ${count?`<span class="more-photos">+${count}</span>`:''}
-   </${tag}>`;
-  }).join('')}
- </span>`;
+function cover(o,shots){
+ const live=shots.filter(s=>!s.catalog);
+ if(!live.length)return `<span class="collage missing" aria-label="Без фото" role="img">${icon('photos',26)}<span>Без фото</span></span>`;
+ const pictures=live.slice(0,o.images.length===1?1:2);
+ return `<span class="collage">${pictures.map(s=>
+   `<img loading="lazy" decoding="async" src="${s.thumb||s.src}" alt="${esc(s.label)}">`).join('')}</span>`;
 }
 function card(o){
  const shots=photos(o);
- const model=shots.find(s=>s.catalog);
  return `<article class="master">
-  <button data-owner="${o.id}" class="who">${identity(o)}${icon('arrowOut',22)}</button>
-  ${collage(o,shots)}
-  <div class="info"><strong class="equipment">WEISAN ${model.label}</strong>
-   <p>${o.specialty}</p></div>
-  ${contacts(o,true)}
+  <button type="button" data-owner="${o.id}" class="who" aria-label="Открыть анкету — ${o.name}, ${o.city}">${identity(o)}${icon('arrowOut',20)}</button>
+  ${cover(o,shots)}
+  <div class="info">${tags(o)}
+   <strong class="equipment">WEISAN ${o.machines.map(esc).join(' · ')}</strong>
+   <p>${esc(o.specialty||content.fallback)}</p></div>
+  ${contacts(o)}
  </article>`;
 }
-const atlas=makeMasterMap($('#map'),id=>profile(getOwner(id)),o=>collage(o,photos(o),false));
+const atlas=makeMasterMap($('#map'),id=>profile(getOwner(id)),o=>{
+ const shot=photos(o)[0];
+ if(shot.catalog)return `<span aria-label="Без фото">${icon('photos',24)}</span>`;
+ return `<img alt="" src="${shot.thumb||shot.src}">`;
+});
 function options(arr,label){return `<option value="">${label}</option>`+arr.map(s=>`<option>${s}</option>`).join('')}
 const typeField=$('#type'), seriesField=$('#series'), cityField=$('#city'), workField=$('#work'), readyField=$('#ready');
 typeField.innerHTML=options(types,'Все станки');
@@ -221,42 +198,6 @@ function visible(){
   return !typeField.value||o.machines.some(m=>seriesField.value?family(m)===seriesField.value:groups[types.indexOf(typeField.value)].includes(family(m)));
  });
 }
-function rail(){
- const strip=$('#strip');
- const entries=order?workNames:(groups[types.indexOf(typeField.value)]||groups.flat());
- const selected=order?workField.value:seriesField.value;
- $('#rail h2').textContent=order?'Какая работа нужна?':'Выберите серию';
- strip.innerHTML=entries.map((name,i)=>{
-  const photo=order?[media('part3'),media('part2'),'media/GFW.webp'][i]:equipmentPhoto(models[name][0]);
-  return `<button class="${order && i<2?'work-shot':''}" data-choice="${name}" aria-pressed="${selected===name}"><img class="subject" alt="" src="${photo}"><i class="blend"><img class="wash" alt="" src="${photo}"></i><span>${order?name:'Серия '+name}</span>${icon('arrowOut',17)}</button>`;
- }).join('');
- const active=$('[aria-pressed=true]',strip);
- if(active)strip.scrollLeft=active.offsetLeft-16;
- else strip.scrollLeft=0;
- arrows();
-}
-function arrows(){
- const strip=$('#strip'), overflow=strip.scrollWidth-strip.clientWidth;
- $('.toolset').hidden=overflow<2;
- $('[data-slide="-1"]').disabled=strip.scrollLeft<2;
- $('[data-slide="1"]').disabled=strip.scrollLeft>=overflow-2;
-}
-$('#strip').onscroll=arrows;
-new ResizeObserver(arrows).observe($('#strip'));
-$$('[data-slide]').forEach(b=>b.onclick=()=>$('#strip').scrollBy({left:Number(b.dataset.slide)*($('#strip button').offsetWidth+16),behavior:'smooth'}));
-$('#strip').onclick=e=>{
- const b=e.target.closest('[data-choice]');
- if(!b)return;
- const name=b.dataset.choice, clear=b.getAttribute('aria-pressed')==='true';
- if(order)workField.value=clear?'':name;
- else{
-  typeField.value=clear?'':types[groups.findIndex(arr=>arr.includes(name))];
-  seriesOptions();
-  seriesField.value=clear?'':name;
- }
- refresh();
- $('#search').scrollIntoView();
-};
 function reset(){ $('.filters').reset();readyField.checked=false;seriesOptions();refresh() }
 function revealCards(limit){
  const cards=$$('#list article');
@@ -264,7 +205,7 @@ function revealCards(limit){
  const more=$('#more');
  more.hidden=cards.length<=limit;
  more.onclick=()=>revealCards(limit+6);
- if(!more.hidden)more.textContent='Показать ещё '+Math.min(cards.length-limit,6)+' из '+(cards.length-limit);
+ if(!more.hidden)more.textContent='Показать ещё '+Math.min(cards.length-limit,6);
 }
 function refresh(){
  const hits=visible();
@@ -286,12 +227,14 @@ function refresh(){
  $('#list').innerHTML=n?hits.map(o=>card(o)).join(''):`<div class="empty">${content.empty.join(' ')} <button class="text-btn" data-reset>Сбросить фильтры</button></div>`;
  $('#sample').innerHTML='<small>Пример заполненной анкеты</small>'+card(sampleOwner);
  revealCards(6);
- rail();
+ if(n>=3)$('#list article:nth-of-type(3)').insertAdjacentHTML('afterend',
+   `<aside class="join-prompt">${icon('lathe',30)}<p><b>Есть станок WEISAN?</b> Разместите мастерскую бесплатно</p>
+   <a href="#vladeltsam">Подробнее ${icon('right',16)}</a></aside>`);
 }
 function switchMode(mode,write=false){
  order=mode==='order';content=copy[mode];
  document.body.dataset.mode=mode;
- if(write){
+ if(write&&location.protocol!=="file:"){
   const u=new URL(location.href);
   if(order)u.searchParams.set('detal','');else u.searchParams.delete('detal');
   history.pushState(null,'',u.pathname+u.search.replace(/detal=(?=&|$)/,'detal'));
@@ -300,44 +243,27 @@ function switchMode(mode,write=false){
  $$('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  $('#main-title').textContent=content.title.replace('у владельца','у\u00a0владельца').replace('у мастера','у\u00a0мастера').replace('с вами','с\u00a0вами');
  $('#subtitle').textContent=content.sub;
- $('.actions .primary span').textContent=content.cta;
+ $$('.intro .primary span,.mobile-search span').forEach(el=>el.textContent=content.cta);
  $('#benefits').innerHTML='<h2>'+content.why+'</h2>'+content.benefits.map(feature).join('');
  $('#finder-title').textContent=content.map;
  $('.find-copy p').textContent=content.hint;
- $('#help span').textContent=content.how;
+ $('#how-title').textContent=content.how;
  $('#steps').innerHTML=content.steps.map(([t,s])=>`<li><b>${t}</b>${s}</li>`).join('');
  $('.no-results strong').textContent=content.empty[0];
  $('.no-results p').textContent=content.empty[1];
  $('#results h2 span').textContent=content.list;
  $('#workField').hidden=!order;
  $('#typeField').hidden=$('#seriesField').hidden=$('#testFilter').hidden=order;
- // Keep the historical comparison link separate from the photographic hero.
- if(new URLSearchParams(location.search).get('hero')==='map'){
-  const showcase=$('#showcase');
-  showcase.classList.remove('production');
-  graphiteScene(showcase,owners);
-  if(order) $('.machine',showcase).outerHTML='<img class="machine parts" src="media/parts.png" alt="Вал, втулка, шестерня и кронштейн">';
- }else showProductionPhoto(mode);
  reset();
 }
 $('.filters').onchange=e=>{if(e.target===typeField)seriesOptions();refresh()};
 $('.filters').onsubmit=e=>e.preventDefault();
 readyField.onchange=refresh;
-$('#help').onclick=()=>{
- const el=$('#steps');el.hidden=!el.hidden;
- $('#help').setAttribute('aria-expanded',String(!el.hidden));
- if(!el.hidden)el.scrollIntoView({block:'nearest'});
-};
-function view(v){
- $('#list').dataset.view=v;
- $$('.views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
-}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b)return;
  const d=b.dataset;
  if(d.mode&&d.mode!==document.body.dataset.mode)switchMode(d.mode,true);
- if(d.view)view(d.view);
  if(d.reset!==undefined)reset();
  if(d.owner)gallery(getOwner(d.owner),Number(d.start)||0);
  if(d.contact)connect(getOwner(d.id),d.contact);
@@ -345,7 +271,7 @@ document.addEventListener('click',e=>{
 $('#perks').innerHTML=perks.map(feature).join('');
 function route(){
  const params=new URLSearchParams(location.search);
- const mode=params.has('detal')?'order':'drive';
+ const mode=location.protocol==='file:'&&document.body.dataset.mode||(params.has('detal')?'order':'drive');
  if(document.body.dataset.mode!==mode)switchMode(mode);
 }
 window.addEventListener('popstate',route);

@@ -1,7 +1,7 @@
 /* Карта мастеров · общие цвета, шапка и карта в graphite.css */
 body{
  --action:var(--blue);--action-hover:#0972b8;--action-pressed:#075f9a;
- --soft:#86cafe;--success:#5fee88;
+ --soft:#86cafe;--success:#5fee88;--yellow:#ffd24a;
 }
 .wrap{width:min(1280px,90%)}
 #account{padding:0 12px 0 22px;border-left:1px solid var(--hairline);margin-left:10px}
@@ -98,7 +98,11 @@ h1{font-size:clamp(32px,3vw,45px);line-height:1.08;letter-spacing:-.042em;text-w
 .equipment{display:block;font-size:14px;font-weight:640;line-height:1.4;overflow-wrap:anywhere}
 .info p{font-size:13px;color:var(--text);line-height:1.45;margin-top:4px}
 .tags{flex-wrap:wrap;gap:5px;margin-bottom:8px}
-.tags span{color:var(--ink);background:color-mix(in srgb,var(--teal) 14%,white);padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.tags span{color:var(--ink);background:var(--tint);padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.tags [data-kind=turning]{background:color-mix(in srgb,var(--blue) 15%,white);color:color-mix(in srgb,var(--blue) 44%,var(--ink))}
+.tags [data-kind=milling]{background:color-mix(in srgb,var(--teal) 17%,white);color:color-mix(in srgb,var(--teal) 30%,var(--ink))}
+.tags [data-kind=sawing]{background:color-mix(in srgb,var(--yellow) 32%,white);color:color-mix(in srgb,var(--yellow) 30%,var(--ink))}
+.tags [data-kind=drive]{background:color-mix(in srgb,var(--ink) 8%,white)}
 .note,.empty{font-size:13px;line-height:1.6;color:#57687b}
 .note{margin-top:22px}.empty{grid-column:1/-1}
 .contacts{grid-area:contacts;position:relative;z-index:2;gap:8px;align-self:end}

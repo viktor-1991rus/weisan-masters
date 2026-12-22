@@ -3,7 +3,12 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const workNames = ['Токарные','Фрезерные','Распил металла'];
-const badges = ['Токарные работы на заказ','Фрезерные работы на заказ','Распил металла на заказ'];
+const badges = [
+ {kind:'turning',label:'Токарные работы на заказ'},
+ {kind:'milling',label:'Фрезерные работы на заказ'},
+ {kind:'sawing',label:'Распил металла на заказ'}
+];
+const driveBadge={kind:'drive',label:'Тест-драйв'};
 const types = ['Токарные','Фрезерные','Ленточнопильные'];
 const groups = [['210','250','280','360'],['BF13','BF20','BF28','BF32'],['GFW']];
 const models = {
@@ -124,8 +129,10 @@ document.addEventListener('error',e=>{
  if(e.target.matches?.('.avatar img'))e.target.remove();
 },true);
 function tags(o){
- const labels=order?o.works.filter(i=>!workField.value||workNames[i]===workField.value).map(i=>badges[i]):o.ready?['Тест-драйв']:[];
- return labels.length?`<div class="tags">${labels.map(t=>`<span>${t}</span>`).join('')}</div>`:'';
+ const labels=order
+  ?o.works.filter(i=>!workField.value||workNames[i]===workField.value).map(i=>badges[i])
+  :o.ready?[driveBadge]:[];
+ return labels.length?`<div class="tags">${labels.map(({kind,label})=>`<span data-kind="${kind}">${label}</span>`).join('')}</div>`:'';
 }
 // Examples illustrate a type of operation, not a verified commission by this owner.
 const workExamples={

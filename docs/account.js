@@ -82,7 +82,7 @@ function access(next,reason='contact',initial='login'){
  country.onchange();
  const captions={login:title,register:'Создать аккаунт',recover:'Восстановить пароль',resetDemo:'Новый пароль'};
  const result=one('.auth-result');
- function show(id,heading=captions[id]){
+ function paint(id,heading=captions[id]){
   const tabs=['login','register'].includes(id);
   d.classList.toggle('registering',id==='register');
   one('h2').textContent=heading;
@@ -95,11 +95,16 @@ function access(next,reason='contact',initial='login'){
   $('.panel-body',d).scrollTop=0;
   one('h2').focus({preventScroll:true});
  }
+ function show(id,heading){
+  if(id && !one('#'+id).hidden)return;
+  uiMotion.resize(d,()=>paint(id,heading));
+  uiMotion.reveal(one('h2'));
+ }
  function message(heading,description,label,action){
-  show('',heading);
   one('.auth-result p').textContent=description;
   const btn=one('.auth-result button');
   btn.textContent=label;btn.onclick=action;
+  show('',heading);
  }
  function enter(name,city){
   user={name,city,messages:{}};
@@ -162,7 +167,7 @@ function access(next,reason='contact',initial='login'){
    message('Ссылка для восстановления','В демоверсии письмо не отправляется. Откройте следующий шаг здесь.','Перейти к смене пароля',()=>show('resetDemo'));
   }else message('Пароль изменён в демоверсии','Действующий пароль WEISAN остался прежним.','Вернуться ко входу',()=>show('login'));
  };
- show(initial);
+ paint(initial);
 }
 
 // Прямые ссылки для просмотра окон карты.

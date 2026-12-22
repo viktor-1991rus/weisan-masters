@@ -44,7 +44,7 @@ const owners = [
  id:i+1,name,city,machines,ready,works,images,specialty,text,
  avatar:workshops[city]?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
-}));
+})).filter(owner=>owner.images.length || owner.avatar);
 // Отдельный пример для блока владельцев. В выдаче и счётчике не участвует.
 const sampleOwner={
  id:'sample',name:'Никита',city:'Москва',machines:['WM210H400'],ready:true,
@@ -166,7 +166,6 @@ function photos(o){
 }
 function cover(o,shots){
  const live=shots.filter(s=>!s.catalog);
- if(!live.length)return `<span class="collage missing" aria-label="Без фото" role="img">${icon('photos',26)}<span>Без фото</span></span>`;
  // Фото с карты остаётся первым в анкете. В плитке не дублируем аватар.
  const details=live.filter(s=>s.src!==o.avatar);
  const pictures=(details.length?details:live).slice(0,2);
@@ -186,7 +185,6 @@ function card(o){
 }
 const atlas=makeMasterMap($('#map'),id=>profile(getOwner(id)),o=>{
  const shot=photos(o)[0];
- if(shot.catalog)return `<span aria-label="Без фото">${icon('photos',24)}</span>`;
  return `<img alt="" src="${shot.thumb||shot.src}">`;
 });
 function options(arr,label){return `<option value="">${label}</option>`+arr.map(s=>`<option>${s}</option>`).join('')}
@@ -213,9 +211,13 @@ function revealCards(limit){
  cards.forEach((card,i)=>card.hidden=i>=limit);
  const more=$('#more');
  more.hidden=cards.length<=limit;
- more.onclick=()=>revealCards(limit+6);
+ more.onclick=()=>{
+  revealCards(limit+6);
+  uiMotion.cards(cards.slice(limit,limit+6));
+ };
  if(!more.hidden)more.textContent='Показать ещё '+Math.min(cards.length-limit,6);
 }
+let rendered=false;
 function refresh(){
  const hits=visible();
  const n=hits.length;
@@ -239,6 +241,11 @@ function refresh(){
  if(n>=3)$('#list article:nth-of-type(3)').insertAdjacentHTML('afterend',
    `<aside class="join-prompt"><span class="join-icon">${icon('mapPin',28)}</span><p><b>Есть станок WEISAN?</b> Разместите мастерскую бесплатно</p>
    <a href="#vladeltsam">Подробнее ${icon('arrow',17)}</a></aside>`);
+ if(rendered){
+  uiMotion.cards($$('#list .master:not([hidden])'));
+  for(const el of $$('.facts,#count,.go-list b'))uiMotion.reveal(el);
+ }
+ rendered=true;
 }
 setupHero(copy);
 function switchMode(mode,write=false){
@@ -263,6 +270,7 @@ function switchMode(mode,write=false){
  $('#workField').hidden=!order;
  $('#typeField').hidden=$('#seriesField').hidden=$('#testFilter').hidden=order;
  reset();
+ if(write)for(const el of $$('.mobile-search span,.find-copy,.filters,.subfilters,#results h2,#steps,#benefits'))uiMotion.reveal(el);
 }
 $('.filters').onchange=e=>{if(e.target===typeField)seriesOptions();refresh()};
 $('.filters').onsubmit=e=>e.preventDefault();

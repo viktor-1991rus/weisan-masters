@@ -88,7 +88,6 @@ h1{font-size:clamp(32px,3vw,45px);line-height:1.08;letter-spacing:-.042em;text-w
 .collage img:first-child{flex:1.18}
 .collage img[src$="master_73.jpg"],.collage img[src$="master_51.jpg"]{object-position:left center}
 .collage img[src$="master_91.jpg"]{object-position:right center}
-.collage.missing{flex-direction:column;justify-content:center;align-items:center;color:#617383;background:#f1f5f9;font-size:13px}
 .info{grid-area:info;min-width:0}
 .equipment{display:block;font-size:14px;font-weight:640;line-height:1.4;overflow-wrap:anywhere}
 .info p{font-size:13px;color:var(--text);line-height:1.45;margin-top:4px}
@@ -307,8 +306,6 @@ html:has(.panel[open]){overflow:hidden}
  .identity b{font-size:15px}.identity small{font-size:12px;margin-top:1px}
  .collage{gap:4px;height:52px;border-radius:8px}
  .collage img,.collage img:first-child{width:clamp(43px,14vw,76px);flex:none}
- .collage.missing{width:56px}
- .collage.missing span{display:none}
  .equipment{font-size:13px}
  .tags{margin-bottom:5px;gap:4px}
  .tags span{font-size:11px;padding:3px 7px}

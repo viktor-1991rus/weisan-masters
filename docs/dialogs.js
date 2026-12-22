@@ -16,7 +16,7 @@ function modal(title,body,kind=''){
  d.setAttribute('aria-label',$('h2',d).textContent);
  document.body.append(d);
  $('.close',d).onclick=()=>d.close();
- d.onclose=()=>d.remove();
+ d.onclose=()=>uiMotion.dismiss(d);
  d.onclick=e=>{if(e.target===d&&e.clientX>=0){
   const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
@@ -54,7 +54,16 @@ function gallery(o,index=0,big=false){
  function display(n){
   index=(n+shots.length)%shots.length;
   const shot=shots[index], img=$('.hero-shot img',d);
-  img.src=shot.src;img.alt=shot.label;
+  if(img.getAttribute('src')!==shot.src){
+   const changed=img.hasAttribute('src');
+   img.src=shot.src;img.alt=shot.label;
+   if(changed){
+    uiMotion.reveal($('.caption',d));
+    img.decode().then(()=>{
+     if(d.open&&img.getAttribute('src')===shot.src)uiMotion.reveal(img);
+    }).catch(()=>{});
+   }
+  }
   $('.caption',d).textContent=`${index+1} / ${shots.length}  ·  ${shot.catalog?shot.label+' · Каталог WEISAN':shot.label+(shot.type!==undefined?' · Пример работы':'')}`;
   const active=$('[data-photo="'+index+'"]',d);
   const strip=$('.thumbs',d);
@@ -107,7 +116,7 @@ function chat(o){
   e.preventDefault();
   if(!input.value.trim()&&!file.files.length)return;
   messages.push({text:input.value.trim(),file:file.files[0]?.name});user.messages[o.id]=messages;
-  save();render();input.value='';file.value='';$('.attachment',d).textContent='';
+  save();render();uiMotion.reveal(thread.lastElementChild);input.value='';file.value='';$('.attachment',d).textContent='';
  };
 }
 const rewardText='Кэшбэк 1% от суммы покупки, но не меньше 2 000 ₽, — за каждый тест-драйв, после которого гость купил станок WEISAN. Во время встречи попросите его назвать менеджеру WEISAN вашу фамилию — так мы узнаем, что он пришёл от вас.';
@@ -175,7 +184,7 @@ function application(){
  let current=0;
  const form=$('form',d),err=$('[role=alert]',form),files=userPhotos.slice();
  const sync=()=>$('#services',form).hidden=!form.elements.orders.checked;
- sync();form.elements.orders.onchange=sync;
+ sync();form.elements.orders.onchange=()=>uiMotion.resize(d,sync);
  $('[data-rules]',form).onclick=rules;
  $$('.uploads>div',form).forEach((box,i)=>{
   const input=$('input',box),img=$('img',box),remove=$('button',box);
@@ -190,7 +199,7 @@ function application(){
   };
   remove.onclick=()=>{files[i]=null;input.value='';paint()};paint();
  });
- function step(n){
+ function paintStep(n){
   current=n;err.textContent='';
   $('.progress',form).innerHTML=steps.map((t,i)=>`<i class="${i<=n?'done':''}"></i>`).join('');
   $('.step-title',form).textContent=`${n+1} из 4 · ${steps[n]}`;
@@ -199,8 +208,13 @@ function application(){
   $('.primary',form).textContent=n===3?'Отправить анкету':'Продолжить';
   d.scrollTop=0;
  }
+ function step(n){
+  uiMotion.resize(d,()=>paintStep(n));
+  uiMotion.reveal($('.step-title',form));
+  uiMotion.reveal($('.buttons',form));
+ }
  $('.second',form).onclick=()=>step(current-1);
- step(0);
+ paintStep(0);
  form.onsubmit=e=>{
   e.preventDefault();
   const values=name=>$$(`[name="${name}"]:checked`,form).map(c=>c.value);

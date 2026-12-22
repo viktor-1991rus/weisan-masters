@@ -126,7 +126,7 @@ function cabinet(){
  const app=user.application;
  const d=modal('Личный кабинет',`<div class="bar"><h3>${esc(user.name)}</h3><button class="text-btn" data-logout>Выйти</button></div>
  <h3>Моя мастерская</h3>
- ${app?`<div class="notice"><b>Анкета отправлена на проверку</b><p>${esc(app.city)} · ${app.machines.join(' · ')}</p><p>${sent}</p></div>
+ ${app?`<div class="notice"><b class="success-label">Анкета отправлена на проверку</b><p>${esc(app.city)} · ${app.machines.join(' · ')}</p><p>${sent}</p></div>
  <aside class="cash"><h3>Вознаграждение за тест-драйв</h3><p>${rewardText}</p></aside>`:'<p>Расскажите о своих станках и добавьте фотографии работ.</p>'}
  <button class="second" data-edit>${app?'Изменить анкету':'Заполнить анкету'}</button>
  <h3>Сообщения</h3>${ids.length?ids.map(id=>`<button data-thread="${id}" class="who">${identity(getOwner(id))}${icon('right')}</button>`).join(''):'<p>Пока нет переписки с мастерами.</p>'}
@@ -227,7 +227,7 @@ function application(){
   userPhotos=files;
   user.application={machines,works,ready:form.elements.ready.checked,city:value('city'),story:value('story'),tg:value('tg'),vk:value('vk')};
   save();d.close();
-  const ok=modal('Анкета отправлена на проверку',`<p>${sent}</p><p class="notice">Это демонстрация. Реальная заявка не отправлена.</p><button class="primary">Личный кабинет</button>`);
+  const ok=modal('Анкета отправлена на проверку',`<p>${sent}</p><p class="notice">Это демонстрация. Реальная заявка не отправлена.</p><button class="primary">Личный кабинет</button>`,'success');
   $('.primary',ok).onclick=()=>{ok.close();cabinet()};
  };
 }

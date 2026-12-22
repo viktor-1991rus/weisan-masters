@@ -1,11 +1,8 @@
-.hero-stage{--active:#0876c1;--label:white}
-[data-mode=order] .hero-stage{--active:#37d9bc;--label:#092831}
 .hero-stage .intro{display:block;padding:clamp(38px,3.8vw,60px) 0}
 .hero-stage .modes button{min-height:44px;font-weight:590;font-size:14px}
 .hero-stage .intro-copy p{color:#ccd7e4;font-size:clamp(14px,1.05vw,16px);line-height:1.65;margin:20px 0 28px;max-width:525px}
 .hero-stage .primary,.hero-stage .owner-link{min-height:50px;border-radius:9px}
-.hero-stage .primary{color:var(--label);background:var(--active);font-size:14px;padding-inline:20px}
-.hero-stage .primary:hover{filter:brightness(1.11)}
+.hero-stage .primary{font-size:14px;padding-inline:20px}
 /* Снимки из «Ваших историй» WEISAN */
 .hero-stage{position:relative;background:radial-gradient(ellipse at 42% 42%,#1b3043,transparent 71%),#101c29}
 .hero-stage .intro-copy{width:50%;max-width:560px}
@@ -62,7 +59,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 .spec-row{grid-template-columns:1fr 1fr}
 .spec{display:flex;align-items:center;gap:12px;line-height:1.35;white-space:nowrap}
 .spec:last-child{padding-left:12%}
-.spec svg{color:var(--soft);flex:none}
+.spec svg{color:var(--teal);flex:none}
 .spec small{display:block;color:#d4dfeb;font-size:12px;font-weight:470;margin-bottom:3px}
 .spec strong{display:block;font:600 15px/1.35 ui-monospace,Menlo,monospace;letter-spacing:.01em}
 .order-copy .spec strong{font:600 14px/1.35 Montserrat,sans-serif;letter-spacing:0}
@@ -75,8 +72,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 .hero-stage .modes button[aria-pressed=true]{
  color:#14283a;background:#edf5fb;box-shadow:0 2px 6px #0002;
 }
-.modes button[aria-pressed=true] i{color:#0867a1}
-[data-mode=order] .modes button[aria-pressed=true] i{color:#087365}
+.modes button[aria-pressed=true] i{color:var(--blue)}
 .hero-stage .modes button:not([aria-pressed=true]) i{color:inherit}
 .hero-stage .modes button:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
 .hero-stage .actions{gap:28px}

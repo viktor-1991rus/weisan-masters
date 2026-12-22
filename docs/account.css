@@ -19,7 +19,7 @@
 .auth .control{position:relative}
 .auth :is(.control input,select){min-height:45px;padding:10px 12px;border:1px solid #c8d4e0;border-radius:9px;background:white;font-size:14px;font-weight:460;min-width:0;width:100%;text-overflow:ellipsis}
 .auth select:disabled{background:#f4f7fa;color:#69788a;opacity:1}
-.auth :is(input,select):focus{outline:2px solid #227bba2b;border-color:#0876c1}
+.auth :is(input,select):focus{outline:2px solid #227bba2b;border-color:var(--action)}
 .auth :is(input,select)[aria-invalid=true]{border-color:#b63131}
 .auth .field-error{display:block;color:#a52a2a;font-size:12px;line-height:1.45}
 .auth .field-error:empty{display:none}
@@ -35,8 +35,7 @@
 .accept label{cursor:pointer}
 .accept input{width:18px;height:18px;flex-shrink:0;margin:1px 0;accent-color:var(--blue)}
 .accept .inline-link{display:inline}
-.auth .primary,.document-panel .primary{background:#0875bd;color:#fff;width:100%;min-height:48px}
-.auth .primary:hover,.document-panel .primary:hover{background:#0064a5}
+.auth .primary,.document-panel .primary{width:100%;min-height:48px}
 #ownerForm input[readonly]{background:#f1f5f9;color:#435469}
 /* Текст действующей карты. Номер раздела не входит в текст. */
 .document-panel{width:690px}

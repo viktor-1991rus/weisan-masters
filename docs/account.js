@@ -72,7 +72,8 @@ function access(next,reason='contact',initial='login'){
  country.onchange();
  const captions={login:title,register:'Создать аккаунт',recover:'Восстановить пароль',resetDemo:'Новый пароль'};
  const result=one('.auth-result');
- function paint(id,heading=captions[id]){
+ function paint(id,heading=captions[id],success=false){
+  d.classList.toggle('success',success);
   const tabs=['login','register'].includes(id);
   d.classList.toggle('registering',id==='register');
   one('h2').textContent=heading;
@@ -85,16 +86,16 @@ function access(next,reason='contact',initial='login'){
   $('.panel-body',d).scrollTop=0;
   one('h2').focus({preventScroll:true});
  }
- function show(id,heading){
+ function show(id,heading,success){
   if(id && !one('#'+id).hidden)return;
-  uiMotion.resize(d,()=>paint(id,heading));
+  uiMotion.resize(d,()=>paint(id,heading,success));
   uiMotion.reveal(one('h2'));
  }
- function message(heading,description,label,action){
+ function message(heading,description,label,action,success=false){
   one('.auth-result p').textContent=description;
   const btn=one('.auth-result button');
   btn.textContent=label;btn.onclick=action;
-  show('',heading);
+  show('',heading,success);
  }
  function enter(name,city,location){
   user={name,city,location,messages:{}};
@@ -158,7 +159,7 @@ function access(next,reason='contact',initial='login'){
    message('Подтвердите почту','На сайте WEISAN подтверждение приходит по почте. В демоверсии письмо не отправляется.','Подтвердить в демоверсии',()=>enter(name,city,location));
   }else if(form.id==='recover'){
    message('Ссылка для восстановления','В демоверсии письмо не отправляется. Откройте следующий шаг здесь.','Перейти к смене пароля',()=>show('resetDemo'));
-  }else message('Пароль изменён в демоверсии','Действующий пароль WEISAN остался прежним.','Вернуться ко входу',()=>show('login'));
+  }else message('Пароль изменён в демоверсии','Действующий пароль WEISAN остался прежним.','Вернуться ко входу',()=>show('login'),true);
  };
  pickers.mount(one('#register'));
  paint(initial);

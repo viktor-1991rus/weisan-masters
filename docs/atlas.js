@@ -420,6 +420,10 @@
       }
       if (focused!=null) groups.find(g=>g.owners.some(o=>o.id===focused))?.b.focus({preventScroll:true});
     }
+    function coordinates(city) {
+      const point = places.find(p => p[0]===city.replace('ё','е'));
+      if (point) return {lon:point[1],lat:point[2],priority:point[3]};
+    }
     function update(owners, selectedId=9) {
       closePanel();
       markers.replaceChildren();
@@ -432,9 +436,9 @@
         grouped.get(owner.city).push(owner);
       }
       for (const [city,list] of grouped) {
-        const coords = places.find(p => p[0]===city.replace('ё','е'));
+        const coords = coordinates(city);
         if (!coords) continue;
-        cities.push({city,owners:list,lon:coords[1],lat:coords[2],priority:coords[3]});
+        cities.push({city,owners:list,...coords});
       }
       active = selectedId;
       fit(ready && owners.length > 0);
@@ -499,7 +503,7 @@
     variants.observe(document.body,{attributes:true,attributeFilter:['data-variant']});
     document.fonts.ready.then(draw);
     measure();
-    return {update,select,destroy() {
+    return {update,select,coordinates,destroy() {
       collapse();
       stopMotion();
       resize.disconnect();

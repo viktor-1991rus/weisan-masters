@@ -12,7 +12,7 @@ const locationsDB=(()=>{
   if(pending.has(code))return pending.get(code);
   const task=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='geo/'+code+'.js?v=1';
+   script.src='geo/'+code+'.js?v=2';
    script.onload=()=>catalogs.has(code)?resolve():reject();
    script.onerror=()=>reject();
    document.head.append(script);
@@ -26,7 +26,7 @@ const locationsDB=(()=>{
   if(!lists.has(key)){
    const items=[];
    for(const [area,names] of Object.entries(catalogs.get(code)[region])){
-    for(const text of names)items.push({text,key:normalize(text),area,region});
+    for(const [text,lat,lon,basis] of names)items.push({text,key:normalize(text),area,region,lat,lon,basis});
    }
    lists.set(key,items);
   }
@@ -45,6 +45,7 @@ const locationsDB=(()=>{
     }
    }
   }
+  if(!country&&query)exact.sort((a,b)=>Number(b.area==="город"||b.text===b.region)-Number(a.area==="город"||a.text===a.region));
   return exact.concat(prefix,inside);
  }
  return {countries,add,load,normalize,search};

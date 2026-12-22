@@ -209,6 +209,7 @@ const pickers=(()=>{
     picked.dataset.extra='1';
     picked.dataset.area=option.area;
     picked.dataset.region=option.region;
+    if(city)picked.locationPoint=option;
     select.querySelector('[data-extra]')?.remove();
     select.add(picked);
     select.selectedIndex=picked.index;

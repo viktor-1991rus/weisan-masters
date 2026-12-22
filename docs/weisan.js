@@ -50,13 +50,6 @@ const owners = [
  avatar:workshops[city]?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
 })).filter(owner=>owner.images.length || owner.avatar);
-// Отдельный пример для блока владельцев. В выдаче и счётчике не участвует.
-const sampleOwner={
- id:'sample',name:'Никита',city:'Москва',machines:['WM210H400'],ready:true,
- works:[0],images:['p48','p51'],specialty:'Оснастка для работы по дереву',
- text:'Делаю державки для резцов и удлинители для свёрл по размерам заказчика.',
- avatar:'media/owners/master_68.jpg',channels:['site','tg']
-};
 const copy = {
  drive:{
   title:'Тест-драйв WEISAN рядом с вами',
@@ -74,7 +67,6 @@ const copy = {
    ['Напишите мастеру','Войдите и напишите мастеру — на сайте или в мессенджер. Спросите всё, что важно перед покупкой.'],
    ['Приезжайте на тест-драйв','Договоритесь о времени, посмотрите станок в работе и решите, подходит ли он вам.']
   ],
-  empty:['Рядом владельцев этой серии пока нет.','Выберите другую серию или посмотрите соседние города.'],
   fallback:'Спросите мастера, что он делает на этом станке.',
   login:'Войдите, чтобы договориться о тест-драйве',list:'Владельцы станков'
  },
@@ -94,7 +86,6 @@ const copy = {
    ['Посмотрите работы','Откройте анкету: фото деталей покажут, подходит ли мастер для вашей задачи.'],
    ['Обсудите заказ','Напишите мастеру, пришлите эскиз или размеры и договоритесь о сроке и цене.']
   ],
-  empty:['Рядом мастеров с такими работами пока нет.','Посмотрите соседние города или другой вид работ.'],
   fallback:'Напишите мастеру и обсудите вашу задачу.',
   login:'Войдите, чтобы обсудить заказ', list:'Мастера на заказ'
  }
@@ -118,12 +109,14 @@ function contacts(o) {
  return `<div class="contacts" role="group" aria-label="Связаться с мастером">${buttons.join('')}</div>`;
 }
 let order=false, content=copy.drive;
-const getOwner=id=>id===sampleOwner.id?sampleOwner:owners.find(o=>o.id===Number(id));
+const getOwner=id=>owners.find(o=>o.id===Number(id));
 const initials=o=>o.name.split(' ').map(s=>s[0]).join('');
 function identity(o){
+ const km=Number.isFinite(o.distance)?Math.round(o.distance):null;
+ const distance=km===null?'':`, <span class="distance">${km?km.toLocaleString('ru-RU'):'менее 1'} км</span>`;
  const portrait=o.avatar?`<img loading="lazy" src="${o.avatar}" alt="">`:'';
  return `<span class="identity"><span class="avatar" aria-hidden="true">${initials(o)}${portrait}</span>
-  <span><b>${o.name}</b><small>${o.city}</small></span></span>`;
+  <span><b>${o.name}</b><small>${o.city}${distance}</small></span></span>`;
 }
 document.addEventListener('error',e=>{
  if(e.target.matches?.('.avatar img'))e.target.remove();
@@ -204,13 +197,32 @@ function seriesOptions(){
  seriesField.innerHTML=options(group||[],group?'Все серии':'Сначала тип');
  seriesField.disabled=!group;
 }
-function visible(){
- return owners.filter(o=>{
-  if(cityField.value && (cityField.selectedOptions[0].dataset.extra||cityField.value!==o.city)) return false;
+// Расстояние между центрами населённых пунктов по прямой, в километрах.
+function kilometers(a,b){
+ if(!a||!b)return Infinity;
+ const rad=Math.PI/180;
+ const h=Math.sin((b.lat-a.lat)*rad/2)**2+
+  Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;
+ return 2*6371*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+function searchResults(){
+ const eligible=owners.filter(o=>{
   if(order) return o.works.length && (!workField.value||o.works.includes(workNames.indexOf(workField.value)));
   if(readyField.checked&&!o.ready) return false;
   return !typeField.value||o.machines.some(m=>seriesField.value?family(m)===seriesField.value:groups[types.indexOf(typeField.value)].includes(family(m)));
  });
+ const city=cityField.value;
+ if(!city||!eligible.length)return {hits:eligible};
+ // Одноимённые пункты из справочника могут находиться в других регионах.
+ const selected=cityField.selectedOptions[0];
+ if(!selected.dataset.extra){
+  const local=eligible.filter(o=>o.city===city);
+  if(local.length)return {hits:local};
+ }
+ const origin=selected.locationPoint||atlas.coordinates(city);
+ const hits=eligible.map(o=>({...o,distance:kilometers(origin,atlas.coordinates(o.city))}))
+  .sort((a,b)=>a.distance-b.distance);
+ return {hits,origin};
 }
 function reset(){ $('.filters').reset();readyField.checked=false;seriesOptions();pickers.sync($('.filters'));refresh() }
 function revealCards(limit){
@@ -226,11 +238,27 @@ function revealCards(limit){
 }
 let rendered=false;
 function refresh(){
- const hits=visible();
+ const {hits,origin}=searchResults();
+ const note=$('.nearby-note');
+ note.hidden=!origin;
+ const caption=$('.demo-caption');
+ caption.textContent='Демонстрационные анкеты';
+ if(origin){
+  const basis=origin.basis==='district'?'от центра района':origin.basis==='region'?'от центра региона':'';
+  const from=basis?'Примерные расстояния по прямой '+basis:'Расстояния по прямой';
+  caption.textContent=`${cityField.value} · ${from}`;
+  note.textContent='Здесь нет подходящих мастеров. Показываем ближайших.'+
+   (basis?' '+from+'.':'');
+ }else note.textContent='';
  const n=hits.length;
  const suffix=(forms,num=n)=>forms[num%100>10&&num%100<15?2:num%10===1?0:num%10>=2&&num%10<=4?1:2];
  const facts=[['masters',n,suffix(order?['Мастер','Мастера','Мастеров']:['Владелец','Владельца','Владельцев'])],['atlas',new Set(hits.map(o=>o.city)).size,'География']];
  $('.facts').innerHTML=facts.map(([ic,value,label],i)=>`<div>${icon(ic)}<span><b>${value}</b>${i?suffix(['Город','Города','Городов'],value):label}</span></div>`).join('');
+ const empty=order?'По выбранным фильтрам мастеров пока нет.':
+  seriesField.value?`По выбранным фильтрам владельцев станков серии ${seriesField.value} пока нет.`:
+  'По выбранным фильтрам владельцев станков пока нет.';
+ $('.no-results strong').textContent=empty;
+ $('.no-results p').textContent='Попробуйте снять часть фильтров.';
  $('.no-results').hidden=!!n;
  $('#map').inert=!n;
  $('#count').textContent=$('.go-list b').textContent=n;
@@ -241,9 +269,8 @@ function refresh(){
   ...o,
   summary:order?o.works.map(i=>workNames[i]).join(' · '):[...new Set(o.machines.map(family))].map(s=>'Серия '+s).join(' · ')
  }));
- atlas.update(pins,hits.find(o=>o.id===9)?.id||hits[0]?.id);
- $('#list').innerHTML=n?hits.map(o=>card(o)).join(''):`<div class="empty">${content.empty.join(' ')} <button class="text-btn" data-reset>Сбросить фильтры</button></div>`;
- $('#sample').innerHTML='<small>Пример заполненной анкеты</small>'+card(sampleOwner);
+ atlas.update(pins,origin?hits[0].id:hits.find(o=>o.id===9)?.id||hits[0]?.id);
+ $('#list').innerHTML=n?hits.map(o=>card(o)).join(''):`<div class="empty">${esc(empty)} <button class="text-btn" data-reset>Сбросить фильтры</button></div>`;
  revealCards(6);
  if(n>=3)$('#list article:nth-of-type(3)').insertAdjacentHTML('afterend',
    `<aside class="join-prompt"><span class="join-icon">${icon('mapPin',28)}</span><p><b>Есть станок WEISAN?</b> Разместите мастерскую бесплатно</p>
@@ -271,8 +298,6 @@ function switchMode(mode,write=false){
  $('.find-copy p').textContent=content.hint;
  $('#how-title').textContent=content.how;
  $('#steps').innerHTML=content.steps.map(([t,s])=>`<li><b>${t}</b>${s}</li>`).join('');
- $('.no-results strong').textContent=content.empty[0];
- $('.no-results p').textContent=content.empty[1];
  $('#results h2 span').textContent=content.list;
  $('#workField').hidden=!order;
  $('#typeField').hidden=$('#seriesField').hidden=$('#testFilter').hidden=order;

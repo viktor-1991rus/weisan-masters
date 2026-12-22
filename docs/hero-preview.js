@@ -18,18 +18,28 @@
   [[33,'За работой','Мастер в защитных очках за станком WEISAN'],[34,'Шестерня','Проверка биения шестерни часовым индикатором']],
   [[13,'Мастерская','Владелец с ящиком WEISAN между станками'],[37,'Проточка','Проточка ступенчатой детали в мастерской']],
  ];
- // Истории владельцев — weisan.ru/you. Характеристики относятся к модели, не к режиму съёмки.
- const specs={
-  33:[['RC210F400','Ø 210 мм · РМЦ 400 мм']],
-  13:[['WM210F400','Токарный'],['BF28','Фрезерный']],
-  34:[['Контроль биения','Шестерня']],
-  37:[['Проточка','Стальная деталь']]
+ // Мини-схемы иллюстрируют тип оборудования или операцию, без привязки к модели.
+ const symbols={
+  lathe:'<path d="M2 25h28v3H2zM4 25V9h7v16m-7-12h7m0 1h3v7h-3m13 4v-9h5v9M5 6h5M7.5 6v3"/><path class="cut" d="M14 16h10v3H14zM17 7h8m-3-3 3 3-3 3m-5 15v-3h4v3"/>',
+  mill:'<path d="M4 25h24v3H4zM6 25V5h7v20m0-18h12v6H13m5 0v3h4v-3M11 21h17v4H11z"/><path class="cut" d="M20 16v3m-4-1h-2m10 0h2M8 9h3m-3 4h3"/>',
+  gauge:'<circle cx="16" cy="13" r="10"/><path d="M14 23v3h4v-3m-2 3v3M5 29h22M9 13h2m5-7v2m5 5h2"/><path class="cut" d="m16 13 4-4M13 18h6"/><circle cx="16" cy="13" r="1.5"/>',
+  turn:'<path d="M3 5h5v22H3zM8 10h10v2h9v8h-9v2H8m10-10v8M4 8h3m-3 16h3"/><path class="cut" d="M11 16h17m-6 7 6 5v-6h-6zM25 5h-9l3-3m-3 3 3 3"/>'
  };
- function legend(id){
+ const specs={
+  33:[['lathe','Токарный','станок']],
+  13:[['lathe','Токарный','станок'],['mill','Фрезерный','станок']],
+  34:[['gauge','Контроль биения','Шестерня']],
+  37:[['turn','Проточка','Стальная деталь']]
+ };
+ function legend(id,order){
   const box=document.createElement('div');
   box.className='photo-specs';
-  box.innerHTML=specs[id].map(([value,label])=>
-   `<span class="callout"><span class="callout-text">${value}<small>${label}</small></span></span>`).join('');
+  const labels=order&&id===33?[['turn','Точение','Обработка металла']]:specs[id];
+  box.innerHTML=labels.map(([symbol,title,subtitle])=>
+   `<span class="callout"><span class="callout-text">
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbols[symbol]}</svg>
+      <span>${title}<small>${subtitle}</small></span>
+    </span></span>`).join('');
   return box;
  }
  const story=id=>'hero/story-'+id+'.webp';
@@ -46,7 +56,9 @@
   const order=document.body.dataset.mode?document.body.dataset.mode==='order':new URLSearchParams(location.search).has('detal');
   const compare=v==='2';
   const param=new URLSearchParams(location.search).get('photo');
-  const current=compare?(param==='2'?'2':'1'):v;
+  const views=stories.map(pair=>pair[+order]);
+  if(order)views.push([33,'У станка',stories[0][0][2]]);
+  const current=compare?(param==='2'||(order&&param==='3')?param:'1'):v;
   const group=compare?'photo-'+Number(order):'layout';
   const key=group+'-'+current+'-'+Number(order);
   if(latest===key)return;
@@ -55,12 +67,12 @@
    nav.dataset.group=group;
    nav.classList.toggle('photo-choices',compare);
    nav.setAttribute('aria-label',compare?'Сравнение фотографий':'Сравнение первых экранов');
-   const options=compare?stories.map(pair=>pair[+order]):choices.map(name=>[null,name]);
+   const options=compare?views:choices.map(name=>[null,name]);
    nav.innerHTML='<span>'+(compare?'Фото':'Вариант')+'</span>'+options.map(([id,name],i)=>
     `<button type="button" value="${i+1}" aria-label="${i+1}. ${name}">${id?'<img alt="" src="media/'+story(id)+'">':''}${i+1}<span>${name}</span></button>`).join('');
   }
   for(const button of nav.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===current));
-  const [id,,description]=compare?stories[current-1][+order]:[];
+  const [id,,description]=compare?views[current-1]:[];
   const [src,alt,format]=compare?[story(id),description]:shots[v][+order];
   const photo=document.createElement('picture');
   if(format){
@@ -78,7 +90,7 @@
    if(key!==latest)return;
    picture.dataset.frame=compare?String(id):'';
    picture.replaceChildren(photo);
-   if(compare)picture.append(legend(id));
+   if(compare)picture.append(legend(id,order));
   };
   if(picture.dataset.loaded)img.decode().then(render,render);
   else render();

@@ -45,8 +45,6 @@
   box-shadow:0 0 0 3px #0876c11a;border-color:var(--action);outline:none;
  }
  .filters label i:last-child{transition:rotate var(--swap) var(--glide)}
- .filters label:has(select:open) i:last-child{rotate:180deg}
- .filters label:has(select:open){box-shadow:0 0 0 3px #0876c11a}
  .choice:active,.option input:active,.accept input:active{scale:.97}
  .choice,.option input,.accept input{transition:scale var(--press) var(--glide),border-color .2s,background-color .2s,color .2s}
  .toggle input:before{transition:translate var(--swap) var(--glide)}
@@ -99,35 +97,4 @@
  }
  .cash details[open]::details-content{height:auto;opacity:1}
  @media(max-width:760px){.hero-stage .modes{--inset:3px}}
-}
-
-/* Системный select остаётся доступен с клавиатуры и в старых браузерах. */
-@supports (appearance:base-select){
- .filters select,.auth select,.filters select::picker(select),.auth select::picker(select){appearance:base-select}
- .filters select,.auth select{align-items:center;overflow:hidden;white-space:nowrap;gap:4px}
- .filters select::picker-icon{display:none}
- .auth select::picker-icon{margin-inline-start:auto;color:#536579;transition:rotate var(--swap) var(--glide)}
- .auth select:open::picker-icon{rotate:180deg}
- select::picker(select){
-  border-radius:12px;border:1px solid #d5e0eb;box-shadow:0 12px 32px #112c4926;
-  padding:5px;margin-block:6px;max-height:min(320px,44dvh);overscroll-behavior:contain;
-  color:var(--ink);background:#fff;font:500 14px/1.35 var(--font);scroll-padding:5px;
- }
- .filters select option,.auth select option{
-  padding:10px;min-height:40px;border-radius:7px;gap:7px;white-space:normal;
-  transition:background-color .14s,color .14s;
- }
- select option::checkmark{order:1;margin-inline-start:auto;color:var(--action)}
- .filters select option:checked,.auth select option:checked{background:#e8f4fd;color:#08598e;font-weight:620}
- .filters select option:is(:hover,:focus-visible),.auth select option:is(:hover,:focus-visible){background:#f0f5fa;color:#14283a;outline-offset:-2px}
- @media(prefers-reduced-motion:no-preference){
-  select::picker(select){
-   opacity:0;filter:blur(3px);scale:.99;transition:opacity .14s,filter .16s,scale .16s,display .16s allow-discrete,overlay .16s allow-discrete;
-  }
-  select:open::picker(select){opacity:1;filter:blur(0);scale:1;transition-duration:.21s;transition-timing-function:var(--glide)}
-  @starting-style{select:open::picker(select){opacity:0;filter:blur(4px);scale:.99}}
- }
-}
-@media(prefers-reduced-motion:reduce){
- .auth select::picker-icon,select::picker(select){transition:none!important}
 }

@@ -361,3 +361,7 @@ html:has(.panel[open]){overflow:hidden}
  #results h2{font-size:18px}
  .join-prompt{font-size:12px;gap:6px}
 }
+
+/* Равномерные строки в коротких заголовках и офферах, без одиночных слов в конце абзаца. */
+#main-title>span,#subtitle>span,h2,h3,#steps b,.join-prompt b,.panel summary{text-wrap:balance}
+#steps li,.join-copy p,.note,.panel :is(p,li,.field small,.option,.form-hint,.accept,.req),.no-results{text-wrap-style:pretty}

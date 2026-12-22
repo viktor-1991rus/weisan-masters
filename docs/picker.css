@@ -1,0 +1,64 @@
+/* Общее поле поиска по справочнику и фильтрам карты */
+.picker-control{position:relative;min-width:0}
+.picker-control>svg{position:absolute;right:13px;top:50%;translate:0 -50%;pointer-events:none;color:var(--action);transition:rotate .22s var(--glide)}
+.auth .picker-control .picker-input{padding-right:40px;min-height:45px}
+.auth .picker-input:disabled{background:var(--tint);opacity:1;color:#69788a}
+.auth .picker-input:disabled+svg{color:#94a4b4}
+.auth .picker-input::placeholder{color:#657280;opacity:1}
+.picker-control .picker-input[aria-expanded=true]+svg,.filters label:has(.picker-input[aria-expanded=true]) i:last-child{rotate:180deg}
+.picker-input{appearance:none;-webkit-appearance:none;cursor:pointer;caret-color:var(--action)}
+.picker-input:disabled{cursor:default}
+.picker-input[aria-expanded=true]{cursor:text}
+.filters label>.picker-input{
+ pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;min-width:0;outline:0;
+ background:transparent;border:0;border-radius:inherit;color:var(--ink);font-weight:610;
+ padding:20px 34px 0 52px;font-size:15px;text-overflow:ellipsis;
+}
+.filters .picker-input::placeholder{color:inherit;opacity:1}
+.filters .picker-input:is(:disabled,[aria-expanded=true])::placeholder{color:var(--muted);font-weight:500}
+.filters label:has(.picker-input:focus){box-shadow:0 0 0 3px #1084d11c;border-color:var(--action)}
+.filters label>i{position:relative;z-index:1}
+.picker-list{
+ position:fixed;inset:auto;z-index:1000;margin:0;padding:5px;border:1px solid #d5e0eb;
+ background:white;color:var(--ink);font:500 14px/1.35 var(--font);letter-spacing:-.015em;
+ border-radius:12px;box-shadow:0 12px 30px #102f481f,0 2px 6px #102f4809;
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;
+ scrollbar-color:#c5d5e3 transparent;animation:focus-in .19s var(--glide);
+}
+.picker-list [role=option],.picker-list [role=status]{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ min-height:42px;padding:9px 11px;border-radius:8px;cursor:pointer;
+ transition:color .15s,background-color .15s;
+}
+.picker-list [role=status]{color:var(--muted);font-size:13px;cursor:default}
+.picker-list [aria-selected=true]{font-weight:630;color:var(--link)}
+.picker-list [aria-selected=true]:after{
+ content:"";width:6px;height:11px;rotate:45deg;border:solid currentColor;border-width:0 2px 2px 0;margin:-3px 4px 0;flex:none;
+}
+.picker-list .active{color:#08598e;background:#e8f4fd}
+@media (hover:hover){
+ .picker-list:has([role=option]:hover) .active:not(:hover){background:transparent}
+ .picker-list [role=option]:hover{background:#e8f4fd;color:#08598e}
+}
+@media(max-width:1150px){.filters label>.picker-input{padding-left:39px;font-size:14px}}
+@media(max-width:970px){.filters label>.picker-input{padding-inline:29px 22px;font-size:13px}}
+@media(max-width:760px){
+ .filters label>.picker-input{padding:17px 22px 0 30px}
+ .picker-list [role=option]{min-height:44px}
+}
+@media(max-width:600px){.auth .picker-control .picker-input{font-size:16px}}
+@media(max-width:374px){.filters label>.picker-input{font-size:12px}}
+/* Штатный фокус клавиатуры остаётся на самом флажке. */
+@media(forced-colors:none){
+ :is(.accept,.choice,.option) input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;display:grid;place-items:center;
+  border:1.5px solid #97aabd;border-radius:5px;background:white;cursor:pointer;
+ }
+ :is(.accept,.choice,.option) input[type=checkbox]:checked{border-color:var(--blue);background:var(--blue)}
+ :is(.accept,.choice,.option) input[type=checkbox]:before{
+  content:"";width:5px;height:9px;rotate:45deg;translate:0 -1px;border:solid white;border-width:0 2px 2px 0;
+  scale:0;transition:scale .16s var(--glide);
+ }
+ :is(.accept,.choice,.option) input[type=checkbox]:checked:before{scale:1}
+ .accept input[aria-invalid=true]{border-color:#b63131}
+}

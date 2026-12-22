@@ -55,7 +55,7 @@ const sampleOwner={
 const copy = {
  drive:{
   title:'Тест-драйв WEISAN рядом с вами',
-  sub:'Найдите владельца нужного станка и договоритесь о встрече в его мастерской.',
+  sub:'Найдите владельца нужного станка и договоритесь о встрече в его мастерской.',
   cta:'Найти станок рядом',why:'Почему тест-драйв лучше обзоров',
   benefits:[
    ['lathe','Живой станок, а не фото','Услышите, как он работает, и подержите в руках детали, сделанные на нём.'],
@@ -205,7 +205,7 @@ function visible(){
   return !typeField.value||o.machines.some(m=>seriesField.value?family(m)===seriesField.value:groups[types.indexOf(typeField.value)].includes(family(m)));
  });
 }
-function reset(){ $('.filters').reset();readyField.checked=false;seriesOptions();refresh() }
+function reset(){ $('.filters').reset();readyField.checked=false;seriesOptions();pickers.sync($('.filters'));refresh() }
 function revealCards(limit){
  const cards=$$('#list article');
  cards.forEach((card,i)=>card.hidden=i>=limit);
@@ -272,6 +272,7 @@ function switchMode(mode,write=false){
  reset();
  if(write)for(const el of $$('.mobile-search span,.find-copy,.filters,.subfilters,#results h2,#steps,#benefits'))uiMotion.reveal(el);
 }
+pickers.mount($('.filters'));
 $('.filters').onchange=e=>{if(e.target===typeField)seriesOptions();refresh()};
 $('.filters').onsubmit=e=>e.preventDefault();
 readyField.onchange=refresh;

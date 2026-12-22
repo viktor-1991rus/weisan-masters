@@ -131,11 +131,12 @@ function access(next,reason='contact',initial='login'){
   if(form.id==='register'){
    country.value='Россия';country.onchange();region.value='Татарстан';region.onchange();place.value='Казань';
   }
-  for(const el of $$('input:not([type=checkbox])',form)){
+  for(const el of $$('input:not([type=checkbox],.picker-input)',form)){
    el.value=({regName:'Иван Иванов',regPhone:'+7 000 000-00-00',regEmail:'demo@example.com',logLogin:'demo@example.com',resetLogin:'demo@example.com'})[el.id]||'Demo2026';
    error(el,'');
   }
   error(country,'');
+  pickers.sync(form);
  };
  const phone=v=>/^\+?[\d\s()\-]+$/.test(v)&&/^\d{10,15}$/.test(v.replace(/\D/g,''));
  const email=v=>/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(v);
@@ -155,9 +156,9 @@ function access(next,reason='contact',initial='login'){
  }
  for(const form of $$('form',d))form.onsubmit=e=>{
   e.preventDefault();
-  for(const el of $$('input,select',form))error(el,validate(el));
-  const first=$('[aria-invalid=true]:not(:disabled)',form);
-  if(first){first.focus();return}
+  for(const el of $$('input:not(.picker-input),select',form))error(el,validate(el));
+  const first=$('[aria-invalid=true]:not(:disabled,.picker-input)',form);
+  if(first){pickers.focus(first);return}
   for(const el of $$('.reveal',form))el.previousElementSibling.value='';
   if(form.id==='login')return enter('Мастер');
   if(form.id==='register'){
@@ -167,6 +168,7 @@ function access(next,reason='contact',initial='login'){
    message('Ссылка для восстановления','В демоверсии письмо не отправляется. Откройте следующий шаг здесь.','Перейти к смене пароля',()=>show('resetDemo'));
   }else message('Пароль изменён в демоверсии','Действующий пароль WEISAN остался прежним.','Вернуться ко входу',()=>show('login'));
  };
+ pickers.mount(one('#register'));
  paint(initial);
 }
 

@@ -1,6 +1,7 @@
 // Три варианта одного экрана. Загрузка только по ссылке с ?hero=1, 2 или 3.
 (()=>{
  const root=document.documentElement;
+ if(!root.dataset.hero)return;
  const intro=document.querySelector('.intro');
  const stage=document.createElement('div');
  stage.className='night hero-stage';
@@ -15,10 +16,23 @@
  nav.className='hero-select';
  const stories=[
   [[33,'За работой','Мастер в защитных очках за станком WEISAN'],[34,'Шестерня','Проверка биения шестерни часовым индикатором']],
-  [[13,'Мастерская','Владелец с ящиком WEISAN между станками'],[37,'Вал','Проточка вала в мастерской']],
-  [[45,'Портрет','Мастер в красной куртке у токарного станка'],[43,'Накатка','Детали с накаткой']],
-  [[20,'Два станка','Владелец рядом с двумя станками в гараже'],[58,'Расточка','Крышка в патроне токарного станка']]
+  [[13,'Мастерская','Владелец с ящиком WEISAN между станками'],[37,'Проточка','Проточка ступенчатой детали в мастерской']],
  ];
+ // Истории владельцев — weisan.ru/you. Характеристики относятся к модели, не к режиму съёмки.
+ paths.milling='<path d="M3 19h18v2H3zm2 0V3h13v5H9v11M14 8v3h3V8m-6 8h10v3"/><path stroke="var(--teal)" d="M15.5 11v3M5 6h4"/>';
+ const specs={
+  33:[['lathe','Токарный','RC210F400'],['diameter','Над станиной','210 мм'],['length','Между центрами','400 мм']],
+  13:[['lathe','Токарный','WM210F400'],['milling','Фрезерный','BF28']],
+  34:[['gear','Деталь','Шестерня'],['gauge','Проверка','Биение']],
+  37:[['lathe','Обработка','Точение'],['tool','Операция','Проточка']]
+ };
+ function legend(id){
+  const box=document.createElement('div');
+  box.className='photo-specs';
+  box.innerHTML=specs[id].map(([symbol,label,value])=>
+   `<span>${icon(symbol,21)}<span><small>${label}</small>${value}</span></span>`).join('');
+  return box;
+ }
  const story=id=>'hero/story-'+id+'.webp';
  if(!new URLSearchParams(location.search).has('clean'))stage.before(nav);
  const shots={
@@ -33,7 +47,7 @@
   const order=document.body.dataset.mode?document.body.dataset.mode==='order':new URLSearchParams(location.search).has('detal');
   const compare=v==='2';
   const param=new URLSearchParams(location.search).get('photo');
-  const current=compare?(/^[1-4]$/.test(param)?param:'1'):v;
+  const current=compare?(param==='2'?'2':'1'):v;
   const group=compare?'photo-'+Number(order):'layout';
   const key=group+'-'+current+'-'+Number(order);
   if(latest===key)return;
@@ -47,7 +61,7 @@
     `<button type="button" value="${i+1}" aria-label="${i+1}. ${name}">${id?'<img alt="" src="media/'+story(id)+'">':''}${i+1}<span>${name}</span></button>`).join('');
   }
   for(const button of nav.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===current));
-  const [id,,description]=stories[current-1][+order];
+  const [id,,description]=compare?stories[current-1][+order]:[];
   const [src,alt,format]=compare?[story(id),description]:shots[v][+order];
   const photo=document.createElement('picture');
   if(format){
@@ -65,6 +79,7 @@
    if(key!==latest)return;
    picture.dataset.frame=compare?String(id):'';
    picture.replaceChildren(photo);
+   if(compare)picture.append(legend(id));
   };
   if(picture.dataset.loaded)img.decode().then(render,render);
   else render();
@@ -77,6 +92,7 @@
   if(root.dataset.hero==='2')url.searchParams.set('photo',button.value);
   else {
    url.searchParams.set('hero',button.value);
+   if(button.value==='2'){location.assign(url);return}
    root.dataset.hero=button.value;
   }
   history.replaceState(null,'',url);

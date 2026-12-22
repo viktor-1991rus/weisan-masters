@@ -1,19 +1,4 @@
 'use strict';
-// Локальная демоверсия. При интеграции справочник заменят данными WEISAN.
-const demoPlaces={
- 'Россия':{
-  'Москва':['Москва','Зеленоград'],'Московская область':['Балашиха','Мытищи','Подольск','Химки'],
-  'Санкт-Петербург':['Санкт-Петербург'],'Ленинградская область':['Первомайское','Приозерск'],
-  'Башкортостан':['Уфа'],'Владимирская область':['Владимир'],'Воронежская область':['Воронеж'],
-  'Калужская область':['Калуга','Людиново','Обнинск'],'Нижегородская область':['Нижний Новгород','Саров'],
-  'Новосибирская область':['Новосибирск'],'Пермский край':['Пермь'],'Самарская область':['Самара','Тольятти'],
-  'Свердловская область':['Екатеринбург','Нижний Тагил'],'Татарстан':['Казань','Набережные Челны'],
-  'Тульская область':['Тула'],'Челябинская область':['Миасс','Челябинск']
- },
- 'Беларусь':{'Витебская область':['Витебск','Новополоцк','Полоцк'],'Минск':['Минск'],'Минская область':['Борисов','Молодечно']},
- 'Казахстан':{'Алматы':['Алматы'],'Астана':['Астана'],'Карагандинская область':['Караганда','Темиртау']},
- 'Узбекистан':{'Ташкент':['Ташкент'],'Самаркандская область':['Самарканд']}
-};
 function access(next,reason='contact',initial='login'){
  if(user)return next();
  const title=reason==='contact'?content.login:reason==='apply'?'Войдите, чтобы заполнить анкету':'Личный кабинет';
@@ -42,8 +27,8 @@ function access(next,reason='contact',initial='login'){
   <form id="register" novalidate autocomplete="off" hidden>
    ${input('regName','Имя','Иван Иванов')}
    <div class="pair">${input('regPhone','Номер телефона','+7 900 000-00-00','tel')}${input('regEmail','E-mail','mail@example.com','email')}</div>
-   <div class="pair">${select('country','Страна','Выберите страну')}${select('region','Область','Выберите область')}</div>
-   <div class="pair"><div>${select('place','Населённый пункт','Выберите из списка')}
+   <div class="pair">${select('country','Страна','Введите страну')}${select('region','Регион','Введите регион')}</div>
+   <div class="pair"><div>${select('place','Населённый пункт','Город, село или деревня')}
    <p class="form-hint">После регистрации изменить населённый пункт нельзя.</p></div>
     <div>${input('regPassword','Пароль','Придумайте пароль','password')}${hint}</div></div>
    <div class="accept"><input type="checkbox" id="regConsent" required aria-labelledby="consentLabel" aria-describedby="regConsentError">
@@ -73,12 +58,17 @@ function access(next,reason='contact',initial='login'){
   field.selectedIndex=0;
   error(field,'');
  }
- populate(country,Object.keys(demoPlaces));
+ populate(country,Object.keys(locationsDB.countries));
  country.onchange=()=>{
-  populate(region,Object.keys(demoPlaces[country.value]||{}));
+  const code=locationsDB.countries[country.value];
+  populate(region,regionNames[code]);
+  if(code)locationsDB.load(code).catch(()=>{});
   populate(place);
  };
- region.onchange=()=>populate(place,demoPlaces[country.value]?.[region.value]);
+ region.onchange=()=>{
+  populate(place);
+  place.disabled=!region.value;
+ };
  country.onchange();
  const captions={login:title,register:'Создать аккаунт',recover:'Восстановить пароль',resetDemo:'Новый пароль'};
  const result=one('.auth-result');
@@ -106,8 +96,8 @@ function access(next,reason='contact',initial='login'){
   btn.textContent=label;btn.onclick=action;
   show('',heading);
  }
- function enter(name,city){
-  user={name,city,messages:{}};
+ function enter(name,city,location){
+  user={name,city,location,messages:{}};
   save();d.close();next();
  }
  function error(field,msg){
@@ -129,7 +119,8 @@ function access(next,reason='contact',initial='login'){
  one('[data-example]').onclick=()=>{
   const form=one('form:not([hidden])');
   if(form.id==='register'){
-   country.value='Россия';country.onchange();region.value='Татарстан';region.onchange();place.value='Казань';
+   country.value='Россия';country.onchange();region.value='Республика Татарстан';region.onchange();
+   populate(place,['Казань']);place.selectedIndex=1;
   }
   for(const el of $$('input:not([type=checkbox],.picker-input)',form)){
    el.value=({regName:'Иван Иванов',regPhone:'+7 000 000-00-00',regEmail:'demo@example.com',logLogin:'demo@example.com',resetLogin:'demo@example.com'})[el.id]||'Demo2026';
@@ -163,7 +154,8 @@ function access(next,reason='contact',initial='login'){
   if(form.id==='login')return enter('Мастер');
   if(form.id==='register'){
    const name=value('regName'),city=place.value;
-   message('Подтвердите почту','На сайте WEISAN подтверждение приходит по почте. В демоверсии письмо не отправляется.','Подтвердить в демоверсии',()=>enter(name,city));
+   const location={country:country.value,region:region.value,area:place.selectedOptions[0].dataset.area||''};
+   message('Подтвердите почту','На сайте WEISAN подтверждение приходит по почте. В демоверсии письмо не отправляется.','Подтвердить в демоверсии',()=>enter(name,city,location));
   }else if(form.id==='recover'){
    message('Ссылка для восстановления','В демоверсии письмо не отправляется. Откройте следующий шаг здесь.','Перейти к смене пароля',()=>show('resetDemo'));
   }else message('Пароль изменён в демоверсии','Действующий пароль WEISAN остался прежним.','Вернуться ко входу',()=>show('login'));

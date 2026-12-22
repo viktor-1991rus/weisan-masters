@@ -199,7 +199,7 @@ function seriesOptions(){
 }
 function visible(){
  return owners.filter(o=>{
-  if(cityField.value && cityField.value!==o.city) return false;
+  if(cityField.value && (cityField.selectedOptions[0].dataset.extra||cityField.value!==o.city)) return false;
   if(order) return o.works.length && (!workField.value||o.works.includes(workNames.indexOf(workField.value)));
   if(readyField.checked&&!o.ready) return false;
   return !typeField.value||o.machines.some(m=>seriesField.value?family(m)===seriesField.value:groups[types.indexOf(typeField.value)].includes(family(m)));

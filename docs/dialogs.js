@@ -154,7 +154,7 @@ function application(){
  const d=modal('Анкета мастера',`<form id="ownerForm">
   <div class="progress"></div><h3 class="step-title"></h3>
   <fieldset>
-   <label class="field">Город<input name="city" ${user.city?'readonly':''} required maxlength="60" placeholder="Например, Казань" value="${esc(app.city||user.city||'')}"><small>Укажите город мастерской. Точный адрес не нужен.</small></label>
+   <label class="field">Населённый пункт<input id="ownerCity" aria-label="Населённый пункт" name="city" ${user.city?'readonly':''} required maxlength="60" placeholder="Например, Казань" value="${esc(app.city||user.city||'')}"><small>Укажите город мастерской. Точный адрес не нужен.</small></label>
    <h3>Станки</h3><p>Отметьте все станки WEISAN, на которых работаете. Можно несколько.</p>
    ${groups.map((g,i)=>`<div class="model-group"><b>${types[i]}</b><div class="choices">${g.flatMap(k=>models[k]).map(m=>choice('machines',m,app.machines.includes(m))).join('')}</div></div>`).join('')}
    <label class="field">Что делаете на станке<textarea name="story" rows="2" maxlength="2000" placeholder="Например: «Точу втулки из бронзы и валы из стали».">${esc(app.story||'')}</textarea></label>
@@ -183,6 +183,7 @@ function application(){
  </form>`,'application');
  let current=0;
  const form=$('form',d),err=$('[role=alert]',form),files=userPhotos.slice();
+ if(!user.city)pickers.suggest(form.elements.city);
  const sync=()=>$('#services',form).hidden=!form.elements.orders.checked;
  sync();form.elements.orders.onchange=()=>uiMotion.resize(d,sync);
  $('[data-rules]',form).onclick=rules;

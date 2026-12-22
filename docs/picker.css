@@ -62,3 +62,6 @@
  :is(.accept,.choice,.option) input[type=checkbox]:checked:before{scale:1}
  .accept input[aria-invalid=true]{border-color:#b63131}
 }
+.picker-list [role=option] span{min-width:0;overflow-wrap:anywhere}
+.picker-list [role=option] small{display:block;color:#52677b;font:470 12px/1.35 var(--font);margin-top:3px}
+#ownerCity.picker-input{padding-right:38px}

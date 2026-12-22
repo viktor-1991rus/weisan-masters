@@ -2,14 +2,20 @@
 // Значения и зависимости хранятся в исходных select. Поле ввода служит только для поиска.
 const pickers=(()=>{
  const controls=new WeakMap();
- const normalize=value=>value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
+ const {normalize}=locationsDB;
+ const placeTypes=new Map(Object.entries({г:'город',д:'деревня',дер:'деревня',с:'село',п:'поселок',пос:'поселок'}));
+ const regionAliases=new Map(Object.entries({
+  спб:'санкт петербург',мск:'москва',хмао:'ханты мансийский',янао:'ямало ненецкий',рт:'татарстан'
+ }));
  let current;
  function enhance(select){
   if(controls.has(select))return;
+  const free=select.tagName==='INPUT';
+  const place=select.id==='place',city=select.id==='city';
   const dialog=select.closest('dialog');
   const label=select.labels[0];
-  const input=document.createElement('input');
-  input.id=select.id+'-search';
+  const input=free?select:document.createElement('input');
+  if(!free)input.id=select.id+'-search';
   input.type='text';
   input.className='picker-input';
   input.autocomplete='off';
@@ -21,9 +27,11 @@ const pickers=(()=>{
   for(const name of ['aria-label','aria-describedby']){
    if(select.hasAttribute(name))input.setAttribute(name,select.getAttribute(name));
   }
-  if(label)label.htmlFor=input.id;
-  select.hidden=true;
-  select.after(input);
+  if(!free){
+   if(label)label.htmlFor=input.id;
+   select.hidden=true;
+   select.after(input);
+  }
   if(dialog){
    const wrap=document.createElement('div');
    wrap.className='control picker-control';
@@ -38,8 +46,10 @@ const pickers=(()=>{
   list.setAttribute('aria-label',select.getAttribute('aria-label')||label.textContent.trim());
   input.setAttribute('aria-controls',list.id);
   if(list.showPopover)list.setAttribute('popover','manual');
-  let matches=[],cursor=-1;
+  let matches=[],cursor=-1,request=0,rendered=0;
+  const emptyHint=free?input.placeholder:select.options[0]?.text;
   function sync(){
+   if(free){input.placeholder=emptyHint;return}
    input.disabled=select.disabled;
    input.setAttribute('aria-invalid',select.getAttribute('aria-invalid')||'false');
    input.placeholder=select.options[0]?.text||'';
@@ -48,6 +58,7 @@ const pickers=(()=>{
   function close(){
    if(current!==control)return;
    current=null;
+   request++;
    input.setAttribute('aria-expanded','false');
    input.removeAttribute('aria-activedescendant');
    if(list.hidePopover&&list.matches(':popover-open'))list.hidePopover();
@@ -72,6 +83,7 @@ const pickers=(()=>{
   function highlight(index){
    list.querySelector('.active')?.classList.remove('active');
    cursor=index;
+   while(index>=rendered&&rendered<matches.length)appendRows();
    const row=list.children[index];
    if(!row||!matches.length){input.removeAttribute('aria-activedescendant');return}
    row.classList.add('active');
@@ -79,29 +91,95 @@ const pickers=(()=>{
    if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop-5;
    else if(row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight+5;
   }
-  function render(query){
-   const q=normalize(query);
-   matches=[...select.options].filter(o=>!o.disabled&&(o.value||(!select.required&&!q))&&normalize(o.text).includes(q));
-   if(q)matches.sort((a,b)=>Number(normalize(b.text).startsWith(q))-Number(normalize(a.text).startsWith(q)));
-   list.replaceChildren();
-   for(const [i,opt] of matches.entries()){
-    const row=document.createElement('div');
-    row.id=list.id+'-'+i;
-    row.dataset.index=i;
+  function appendRows(){
+   const end=Math.min(matches.length,rendered+50);
+   const fragment=document.createDocumentFragment();
+   for(;rendered<end;rendered++){
+    const opt=matches[rendered],row=document.createElement('div');
+    row.id=list.id+'-'+rendered;
+    row.dataset.index=rendered;
     row.setAttribute('role','option');
-    row.setAttribute('aria-selected',String(opt.selected));
-    row.textContent=opt.text;
-    list.append(row);
+    row.setAttribute('aria-posinset',rendered+1);
+    row.setAttribute('aria-setsize',matches.length);
+    const choice=free?null:select.selectedOptions[0];
+    const chosen=opt.region?choice?.value===opt.text&&choice.dataset.area===opt.area&&choice.dataset.region===opt.region:opt.selected;
+    row.setAttribute('aria-selected',String(!!chosen));
+    row.setAttribute('aria-label',city&&opt.region?opt.text+', '+opt.region:opt.text);
+    const title=document.createElement('span');
+    title.textContent=opt.text;
+    const hint=[!place&&opt.region,opt.area].filter(Boolean).join(' · ');
+    if(hint){
+     const note=document.createElement('small');
+     note.textContent=hint;
+     title.append(note);
+     row.setAttribute('aria-description',hint);
+    }
+    row.append(title);
+    fragment.append(row);
    }
-   if(!matches.length){
-    const empty=document.createElement('div');
-    empty.setAttribute('role','status');
-    empty.textContent='Ничего не найдено';
-    list.append(empty);
+   list.append(fragment);
+  }
+  list.addEventListener('scroll',()=>{
+   if(list.scrollTop+list.clientHeight>=list.scrollHeight-60&&rendered<matches.length)appendRows();
+  });
+  function render(query){
+   const stamp=++request;
+   let q=normalize(query);
+   let kind='';
+   if(place||city||free){
+    const type=q.match(/^(г|д|п|с|пос|дер|город|деревня|село|поселок|хутор|станица) +/);
+    if(type){
+     kind=placeTypes.get(type[1])||type[1];
+     q=q.slice(type[0].length);
+    }
    }
-   position();
-   list.scrollTop=0;
-   highlight(q&&matches.length?0:matches.findIndex(o=>o.selected));
+   if(select.id==='region')q=regionAliases.get(q)||q.replace(/^респ /,'республика ');
+   const local=free||place?[]:[...select.options].filter(o=>!o.disabled&&!o.dataset.extra&&
+    (o.value||(!select.required&&!q))&&normalize(o.text).includes(q));
+   if(q)local.sort((a,b)=>Number(normalize(b.text).startsWith(q))-Number(normalize(a.text).startsWith(q)));
+   function show(items,status){
+    if(stamp!==request||current!==control)return;
+    matches=items;
+    rendered=0;
+    list.replaceChildren();
+    appendRows();
+    if(!matches.length){
+     const empty=document.createElement('div');
+     empty.setAttribute('role','status');
+     empty.textContent=status||'Ничего не найдено';
+     list.append(empty);
+    }
+    position();
+    list.scrollTop=0;
+    const selected=matches.findIndex(o=>o.selected);
+    highlight(q&&matches.length?0:selected<50?selected:-1);
+   }
+   if(free&&q.length<2)return show([],'Введите хотя бы две буквы');
+   if(!place&&!free&&(!city||q.length<2))return show(local);
+   const country=place?dialog.querySelector('#country').value:'';
+   const region=place?dialog.querySelector('#region').value:'';
+   const result=locationsDB.search(q,country,region);
+   function display(items){
+    if(stamp!==request||current!==control)return;
+    if(kind){
+     const filtered=items.filter(o=>normalize(o.area.split(',')[0])===kind);
+     if(filtered.length)items=filtered;
+    }
+    if(!city)return show(items);
+    const seen=new Set(local.map(o=>normalize(o.text)));
+    // A village can have the same name as a regional capital.
+    const cities=new Set(items.filter(o=>o.area.startsWith('город')).map(o=>o.key));
+    // Keep namesakes in other regions separate from the demo workshop.
+    const extra=items.filter(o=>{
+     if(o.key==='первомайское'&&o.region!=='Ленинградская область')return true;
+     if(cities.has(o.key)&&!o.area.startsWith('город'))return true;
+     return !seen.delete(o.key);
+    });
+    show([...local,...extra]);
+   }
+   if(!result.then)return display(result);
+   show(local,'Загружаем справочник…');
+   result.then(display,()=>show(local,'Не удалось загрузить список. Повторите ввод.'));
   }
   function open(){
    if(input.disabled||current===control)return;
@@ -110,15 +188,31 @@ const pickers=(()=>{
    (dialog||document.body).append(list);
    list.showPopover?.();
    input.setAttribute('aria-expanded','true');
-   input.placeholder='Начните вводить';
-   input.value='';
-   render('');
+   if(!free){
+    input.placeholder=place?'Введите название':city?'Поиск города':'Начните вводить';
+    input.value='';
+   }
+   render(input.value);
   }
   function choose(index){
    const option=matches[index];
    if(!option)return;
+   if(free){
+    input.value=option.text;
+    close();
+    if(window.matchMedia('(pointer:coarse)').matches)input.blur();
+    return;
+   }
    const changed=select.selectedIndex!==option.index;
-   select.selectedIndex=option.index;
+   if(option.region){
+    const picked=new Option(option.text,option.text,false,true);
+    picked.dataset.extra='1';
+    picked.dataset.area=option.area;
+    picked.dataset.region=option.region;
+    select.querySelector('[data-extra]')?.remove();
+    select.add(picked);
+    select.selectedIndex=picked.index;
+   }else select.selectedIndex=option.index;
    close();
    if(window.matchMedia('(pointer:coarse)').matches)input.blur();
    else input.select();
@@ -131,9 +225,11 @@ const pickers=(()=>{
   const control={input,list,sync,close,position};
   controls.set(select,control);
   sync();
-  select.addEventListener('change',sync);
-  new MutationObserver(sync).observe(select,{childList:true,attributes:true,attributeFilter:['disabled','aria-invalid']});
-  input.addEventListener('focus',()=>input.select());
+  if(!free){
+   select.addEventListener('change',sync);
+   new MutationObserver(sync).observe(select,{childList:true,attributes:true,attributeFilter:['disabled','aria-invalid']});
+  }
+  input.addEventListener('focus',()=>{if(!free)input.select()});
   input.addEventListener('click',e=>{
    if(current===control&&e.clientX>=input.getBoundingClientRect().right-34){
     close();
@@ -142,10 +238,10 @@ const pickers=(()=>{
   });
   input.addEventListener('input',()=>{
    const q=input.value;
-   if(current!==control){open();input.value=q}
+   if(current!==control){open();input.value=q;if(free)return}
    render(q);
   });
-  input.addEventListener('change',e=>e.stopPropagation());
+  if(!free)input.addEventListener('change',e=>e.stopPropagation());
   input.addEventListener('blur',close);
   input.addEventListener('keydown',e=>{
    if(e.isComposing)return;
@@ -153,11 +249,14 @@ const pickers=(()=>{
     e.preventDefault();
     if(current!==control)return open();
     const last=matches.length-1;
-    highlight(e.key==='ArrowDown'?(cursor>=last?0:cursor+1):(cursor<=0?last:cursor-1));
+    highlight(e.key==='ArrowDown'?Math.min(last,cursor+1):Math.max(0,cursor-1));
    }else if(current===control){
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
     if(e.key==='Enter'){e.preventDefault();choose(cursor)}
-    if(e.key==='Tab')close();
+    if(e.key==='Tab'){
+     if(input.value&&(matches.length===1||matches[0]&&normalize(matches[0].text)===normalize(input.value)&&matches[1]?.text!==matches[0].text))choose(0);
+     else close();
+    }
    }else if(e.key==='Enter'){e.preventDefault();open()}
   });
   list.addEventListener('mousedown',e=>e.preventDefault());
@@ -177,5 +276,5 @@ const pickers=(()=>{
  window.addEventListener('resize',reposition);
  window.visualViewport?.addEventListener('resize',reposition);
  window.visualViewport?.addEventListener('scroll',reposition);
- return {mount,sync,focus:el=>(controls.get(el)?.input||el).focus()};
+ return {mount,sync,suggest:enhance,focus:el=>(controls.get(el)?.input||el).focus()};
 })();

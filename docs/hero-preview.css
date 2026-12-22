@@ -42,7 +42,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 #showcase .drive-photo{
  --feather:linear-gradient(90deg,black 11%,#000e 20%,#0009 27%,#0003 35%,transparent 44%);
 }
-#showcase .drive-photo img{object-position:64% 58%;filter:brightness(1.075) saturate(.95)}
+#showcase .drive-photo img{object-position:64% bottom;filter:brightness(1.075) saturate(.95)}
 #showcase .order-photo img{object-position:51% center;filter:none}
 #showcase picture:after{
  content:"";position:absolute;inset:0;z-index:2;background:url(media/hero/grain.jpg) repeat 0 0/250px 250px;
@@ -141,7 +141,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
   --left-edge:linear-gradient(90deg,transparent 7%,#0000000a 19%,#00000034 29%,#00000092 40%,#000000e0 50%,black 59%);
   --right-edge:linear-gradient(black,black);
  }
- #showcase .drive-photo img{object-position:62% center}
+ #showcase .drive-photo img{object-position:62% bottom;translate:0 -5%;mask-image:linear-gradient(black 92%,transparent)}
  #showcase .order-photo img{object-position:49% center}
  .hero-stage #showcase picture{
   --feather:linear-gradient(90deg,black 15%,#000d 25%,#0006 36%,transparent 48%);

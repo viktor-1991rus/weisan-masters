@@ -19,18 +19,17 @@
   [[13,'Мастерская','Владелец с ящиком WEISAN между станками'],[37,'Проточка','Проточка ступенчатой детали в мастерской']],
  ];
  // Истории владельцев — weisan.ru/you. Характеристики относятся к модели, не к режиму съёмки.
- paths.milling='<path d="M3 19h18v2H3zm2 0V3h13v5H9v11M14 8v3h3V8m-6 8h10v3"/><path stroke="var(--teal)" d="M15.5 11v3M5 6h4"/>';
  const specs={
-  33:[['lathe','Токарный','RC210F400'],['diameter','Над станиной','210 мм'],['length','Между центрами','400 мм']],
-  13:[['lathe','Токарный','WM210F400'],['milling','Фрезерный','BF28']],
-  34:[['gear','Деталь','Шестерня'],['gauge','Проверка','Биение']],
-  37:[['lathe','Обработка','Точение'],['tool','Операция','Проточка']]
+  33:[['RC210F400','Ø 210 мм · РМЦ 400 мм']],
+  13:[['WM210F400','Токарный'],['BF28','Фрезерный']],
+  34:[['Контроль биения','Шестерня']],
+  37:[['Проточка','Стальная деталь']]
  };
  function legend(id){
   const box=document.createElement('div');
   box.className='photo-specs';
-  box.innerHTML=specs[id].map(([symbol,label,value])=>
-   `<span>${icon(symbol,21)}<span><small>${label}</small>${value}</span></span>`).join('');
+  box.innerHTML=specs[id].map(([value,label])=>
+   `<span class="callout"><span class="callout-text">${value}<small>${label}</small></span></span>`).join('');
   return box;
  }
  const story=id=>'hero/story-'+id+'.webp';

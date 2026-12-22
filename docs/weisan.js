@@ -18,7 +18,7 @@ const equipmentPhoto = name => name==='WX360K1000 MAX'?'media/360.webp':
 const media = id => 'media/'+id+'.jpg';
 // Демонстрационные данные. Социальные профили реальных людей не подключены.
 // Публичные снимки map.weisan.ru. В демо сохраняем город владельца.
-// Портреты показываем в аватаре, фото оборудования — в галерее.
+// В аватаре — снимок мастера или его мастерской с карты WEISAN.
 const workshops={'Первомайское':73,'Саров':91,'Приозерск':62,'Людиново':61,'Владимир':49,'Обнинск':79,'Казань':51,'Калуга':70,'Нижний Тагил':90};
 const portraits=[73,91,51];
 const workshopPhoto=city=>'media/owners/master_'+workshops[city]+'.jpg';
@@ -42,7 +42,7 @@ const owners = [
  ['Сергей К.','Тула',['GFW5012'],true,[2],['cut'],'Распил труб и прутка в размер']
 ].map(([name,city,machines,ready,works,images,specialty,text='',social=''],i)=>({
  id:i+1,name,city,machines,ready,works,images,specialty,text,
- avatar:portraits.includes(workshops[city])?workshopPhoto(city):'',
+ avatar:workshops[city]?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
 }));
 // Для блока владельцев повторно показываем заполненную карточку из выдачи.
@@ -147,7 +147,7 @@ function photos(o){
   const src=id.startsWith('part')?media(id):'media/work/'+id+'.webp';
   return {id,type,label,src,thumb:workThumb(id)};
  });
- if(workshops[o.city])own.unshift({src:workshopPhoto(o.city),label:o.avatar?'Владелец в мастерской':'Фото из мастерской'});
+ if(workshops[o.city])own.unshift({src:workshopPhoto(o.city),label:portraits.includes(workshops[o.city])?'Владелец в мастерской':'Фото из мастерской'});
  const type=order?workNames.indexOf(workField.value):types.indexOf(typeField.value);
  const matches=name=>!order&&seriesField.value?family(name)===seriesField.value:operation(name)===type;
  const names=[...o.machines].sort((a,b)=>Number(matches(b))-Number(matches(a)));
@@ -160,7 +160,9 @@ function photos(o){
 function cover(o,shots){
  const live=shots.filter(s=>!s.catalog);
  if(!live.length)return `<span class="collage missing" aria-label="Без фото" role="img">${icon('photos',26)}<span>Без фото</span></span>`;
- const pictures=live.slice(0,o.images.length===1?1:2);
+ // Фото с карты остаётся первым в анкете. В плитке не дублируем аватар.
+ const details=live.filter(s=>s.src!==o.avatar);
+ const pictures=(details.length?details:live).slice(0,2);
  return `<span class="collage">${pictures.map(s=>
    `<img loading="lazy" decoding="async" src="${s.thumb||s.src}" alt="${esc(s.label)}">`).join('')}</span>`;
 }

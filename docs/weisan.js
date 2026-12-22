@@ -24,29 +24,34 @@ const portraits=[73,91,51];
 const workshopPhoto=city=>'media/owners/master_'+workshops[city]+'.jpg';
 const owners = [
  ['Иван Е.','Первомайское',['RC210H800D MAX'],true,[0],['part1','bushings'],'Втулки и шайбы по образцу','Точу втулки и шайбы по образцу или эскизу.','tg'],
- ['Максим В.','Москва',['WM210H400','BF20M'],true,[1,0],['knob','p21','part2','nuts','part4'],'Оснастка для мастерской','Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
+ ['Максим В.','Москва',['WM210H400','BF20M'],true,[1,0],['knob','p21','part2'],'Оснастка для мастерской','Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
  ['Илья Ф.','Саров',['WX360K1000 MAX'],true,[0],['part3','p27'],'Штуцеры и переходники','Работаю с латунью и сталью. Точу штуцеры и переходники.','vk'],
- ['Дмитрий','Приозерск',['RC210F400'],true,[0],['part5'],'Проточка и проверка биения'],
+ ['Дмитрий','Приозерск',['RC210F400'],true,[0],['p42'],'Стальные опоры по размерам'],
  ['Егор Д.','Миасс',['RC210H600'],true,[0],[],''],
  ['Алексей М.','Людиново',['RC210F600'],false,[0],['rings','p22'],'Кольца и шкивы'],
- ['Андрей','Владимир',['RC280H660D MAX','WM210H400'],true,[],['bushings','p21'],'Втулки и расточка заготовок'],
+ ['Андрей','Владимир',['RC280H660D MAX','WM210H400'],true,[],['p52'],'Поводковые центры для станков'],
  ['Павел','Обнинск',['RC210F400'],false,[],['sprocket','rotor'],'Расточка деталей мотоциклов'],
  ['Антон У.','Казань',['WX360K1000 MAX','RC210F600'],true,[0],['shaft','p23'],'Обработка валов и шкивов','Покажу мастерскую и расскажу о выборе оснастки.','vk'],
  ['Сергей Е.','Калуга',['RC210F400','RC210H600'],false,[0],['gauge','p36'],'Токарные работы по латуни'],
- ['Сергей З.','Нижний Тагил',['RC210F400','WM210H400'],true,[],['handle','knob'],'Рукоятки с накаткой'],
+ ['Сергей З.','Нижний Тагил',['RC210F400','WM210H400'],true,[],['handle'],'Рукоятки с накаткой'],
  ['Борис М.','Новосибирск',['RC280H660D MAX'],true,[],['housing','p24'],'Расточка крышек и шкивов'],
  ['Иван А.','Самара',['RC250H550'],true,[0],['clamp','p47'],'Струбцины и планшайбы','','tg'],
- ['Андрей П.','Пермь',['BF13'],true,[1],['part2','nuts'],'Фрезеровка пазов и карманов'],
- ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],['nuts','part2','cut'],'Фрезеровка и распил металла','Фрезерую пазы, режу стальной прокат в размер.','both'],
- ['Артур М.','Уфа',['BF32ML'],false,[1],['nuts','part2'],'Фрезеровка плит и пазов','','vk'],
- ['Сергей К.','Тула',['GFW5012'],true,[2],['cut'],'Распил труб и прутка в размер']
+ ['Андрей П.','Пермь',['BF13'],true,[1],['brass'],'Фрезеровка пазов в латуни'],
+ ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],['nuts','round'],'Фрезеровка и распил металла','Фрезерую пазы, режу стальной прокат в размер.','both'],
+ ['Артур М.','Уфа',['BF32ML'],false,[1],['plate'],'Фрезеровка плит и пазов','','vk'],
+ ['Сергей К.','Тула',['GFW5012'],true,[2],['tubes'],'Распил профильных труб в размер']
 ].map(([name,city,machines,ready,works,images,specialty,text='',social=''],i)=>({
  id:i+1,name,city,machines,ready,works,images,specialty,text,
  avatar:workshops[city]?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
 }));
-// Для блока владельцев повторно показываем заполненную карточку из выдачи.
-const sampleOwner=owners.find(o=>o.avatar&&o.text&&o.channels.length>1);
+// Отдельный пример для блока владельцев. В выдаче и счётчике не участвует.
+const sampleOwner={
+ id:'sample',name:'Никита',city:'Москва',machines:['WM210H400'],ready:true,
+ works:[0],images:['p48','p51'],specialty:'Оснастка для работы по дереву',
+ text:'Делаю державки для резцов и удлинители для свёрл по размерам заказчика.',
+ avatar:'media/owners/master_68.jpg',channels:['site','tg']
+};
 const copy = {
  drive:{
   title:'Тест-драйв станка WEISAN у владельца рядом с вами',
@@ -108,7 +113,7 @@ function contacts(o) {
  return `<div class="contacts" role="group" aria-label="Связаться с мастером">${buttons.join('')}</div>`;
 }
 let order=false, content=copy.drive;
-const getOwner=id=>owners.find(o=>o.id===Number(id));
+const getOwner=id=>id===sampleOwner.id?sampleOwner:owners.find(o=>o.id===Number(id));
 const initials=o=>o.name.split(' ').map(s=>s[0]).join('');
 function identity(o){
  const portrait=o.avatar?`<img loading="lazy" src="${o.avatar}" alt="">`:'';
@@ -125,8 +130,8 @@ function tags(o){
 // Examples illustrate a type of operation, not a verified commission by this owner.
 const workExamples={
  part1:[0,'Втулка с буртом и шайба'], part2:[1,'Кронштейн с фрезерованным карманом'],
- part3:[0,'Штуцеры и переходники'], part4:[0,'Гайки с ромбической накаткой'],
- part5:[0,'Проверка биения шестерни'], rings:[0,'Кольца под подшипники'],
+ part3:[0,'Штуцеры и переходники'],
+ rings:[0,'Кольца под подшипники'],
  bushings:[0,'Новая и изношенная втулки'], sprocket:[0,'Звёздочка после расточки'],
  shaft:[0,'Обработка вала'], gauge:[0,'Контроль биения латунной детали'],
  knob:[0,'Рукоятка с накаткой'], housing:[0,'Расточка крышки электродвигателя'],
@@ -136,18 +141,20 @@ const workExamples={
  p27:[0,'Заглушки с уплотнительными кольцами'], p36:[0,'Латунные жиклёры карбюратора'],
  p47:[0,'Стальная планшайба'], rotor:[0,'Деталь мотоцикла после проточки'],
  nuts:[1,'Т-образные сухари для пазов стола'],
- cut:[2,'Заготовка из шестигранного прутка']
+ p42:[0,'Стальные опоры для профиля'],p48:[0,'Державки и сменные резцы'],
+ p51:[0,'Удлинители для свёрл Форстнера'],p52:[0,'Поводковые центры для токарного станка'],
+ brass:[1,'Латунная деталь с пазом'],plate:[1,'Фрезерованная плита с карманом'],
+ round:[2,'Распил стального прутка'],tubes:[2,'Нарезанные профильные трубы']
 };
-const workThumb=id=>'media/work/thumb/'+id+'.webp';
+const workThumb=id=>'media/work/'+(['p42','p48','p51','p52'].includes(id)?'':'thumb/')+id+'.webp';
 const operation=name=>groups.findIndex(series=>series.includes(family(name)));
 function photos(o){
  const own=o.images.map(id=>{
-  if(id==='cut')return {src:workshopPhoto('Обнинск'),label:workExamples[id][1],type:2};
   const [type,label]=workExamples[id];
   const src=id.startsWith('part')?media(id):'media/work/'+id+'.webp';
   return {id,type,label,src,thumb:workThumb(id)};
  });
- if(workshops[o.city])own.unshift({src:workshopPhoto(o.city),label:portraits.includes(workshops[o.city])?'Владелец в мастерской':'Фото из мастерской'});
+ if(o.avatar)own.unshift({src:o.avatar,label:portraits.includes(workshops[o.city])?'Владелец в мастерской':'Фото из мастерской'});
  const type=order?workNames.indexOf(workField.value):types.indexOf(typeField.value);
  const matches=name=>!order&&seriesField.value?family(name)===seriesField.value:operation(name)===type;
  const names=[...o.machines].sort((a,b)=>Number(matches(b))-Number(matches(a)));
@@ -230,8 +237,8 @@ function refresh(){
  $('#sample').innerHTML='<small>Пример заполненной анкеты</small>'+card(sampleOwner);
  revealCards(6);
  if(n>=3)$('#list article:nth-of-type(3)').insertAdjacentHTML('afterend',
-   `<aside class="join-prompt">${icon('lathe',30)}<p><b>Есть станок WEISAN?</b> Разместите мастерскую бесплатно</p>
-   <a href="#vladeltsam">Подробнее ${icon('right',16)}</a></aside>`);
+   `<aside class="join-prompt"><span class="join-icon">${icon('mapPin',28)}</span><p><b>Есть станок WEISAN?</b> Разместите мастерскую бесплатно</p>
+   <a href="#vladeltsam">Подробнее ${icon('arrow',17)}</a></aside>`);
 }
 function switchMode(mode,write=false){
  order=mode==='order';content=copy[mode];

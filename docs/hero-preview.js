@@ -13,15 +13,17 @@
  const choices=['Мастерская','Владелец','Крупный план'];
  const nav=document.createElement('nav');
  nav.className='hero-select';
- nav.setAttribute('aria-label','Сравнение первых экранов');
- nav.innerHTML='<span>Вариант</span>'+choices.map((name,i)=>
-    `<button type="button" value="${i+1}" aria-label="${i+1}. ${name}">${i+1}<span>${name}</span></button>`).join('');
+ const stories=[
+  [[33,'За работой','Мастер в защитных очках за станком WEISAN'],[34,'Шестерня','Проверка биения шестерни часовым индикатором']],
+  [[13,'Мастерская','Владелец с ящиком WEISAN между станками'],[37,'Вал','Проточка вала в мастерской']],
+  [[45,'Портрет','Мастер в красной куртке у токарного станка'],[43,'Накатка','Детали с накаткой']],
+  [[20,'Два станка','Владелец рядом с двумя станками в гараже'],[58,'Расточка','Крышка в патроне токарного станка']]
+ ];
+ const story=id=>'hero/story-'+id+'.webp';
  if(!new URLSearchParams(location.search).has('clean'))stage.before(nav);
  const shots={
   1:[['hero/workshop-1536.webp','Мастер за токарным станком в мастерской','workshop'],
      ['hero/turning-1536.webp','Токарная обработка латунной втулки','turning']],
-  2:[['master1.jpg','Владелец мотомастерской за станком WEISAN RC210F400'],
-     ['part5.jpg','Проверка биения шестерни часовым индикатором']],
   3:[['hero/workshop-hero.jpg','Патрон и резцедержатель токарного станка'],
      ['hero/turning-hero.jpg','Обработка латунной детали резцом']]
  };
@@ -29,11 +31,24 @@
  function show(){
   const v=root.dataset.hero;
   const order=document.body.dataset.mode?document.body.dataset.mode==='order':new URLSearchParams(location.search).has('detal');
-  const key=v+Number(order);
+  const compare=v==='2';
+  const param=new URLSearchParams(location.search).get('photo');
+  const current=compare?(/^[1-4]$/.test(param)?param:'1'):v;
+  const group=compare?'photo-'+Number(order):'layout';
+  const key=group+'-'+current+'-'+Number(order);
   if(latest===key)return;
   latest=key;
-  for(const button of nav.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===v));
-  const [src,alt,format]=shots[v][+order];
+  if(nav.dataset.group!==group){
+   nav.dataset.group=group;
+   nav.classList.toggle('photo-choices',compare);
+   nav.setAttribute('aria-label',compare?'Сравнение фотографий':'Сравнение первых экранов');
+   const options=compare?stories.map(pair=>pair[+order]):choices.map(name=>[null,name]);
+   nav.innerHTML='<span>'+(compare?'Фото':'Вариант')+'</span>'+options.map(([id,name],i)=>
+    `<button type="button" value="${i+1}" aria-label="${i+1}. ${name}">${id?'<img alt="" src="media/'+story(id)+'">':''}${i+1}<span>${name}</span></button>`).join('');
+  }
+  for(const button of nav.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===current));
+  const [id,,description]=stories[current-1][+order];
+  const [src,alt,format]=compare?[story(id),description]:shots[v][+order];
   const photo=document.createElement('picture');
   if(format){
    const source=document.createElement('source');
@@ -48,6 +63,7 @@
   img.src='media/'+src;
   const render=()=>{
    if(key!==latest)return;
+   picture.dataset.frame=compare?String(id):'';
    picture.replaceChildren(photo);
   };
   if(picture.dataset.loaded)img.decode().then(render,render);
@@ -56,16 +72,19 @@
  }
  nav.addEventListener('click',event=>{
   const button=event.target.closest('button');
-  if(!button||button.value===root.dataset.hero)return;
+  if(!button||button.getAttribute('aria-pressed')==='true')return;
   const url=new URL(location.href);
-  url.searchParams.set('hero',button.value);
+  if(root.dataset.hero==='2')url.searchParams.set('photo',button.value);
+  else {
+   url.searchParams.set('hero',button.value);
+   root.dataset.hero=button.value;
+  }
   history.replaceState(null,'',url);
-  root.dataset.hero=button.value;
   show();
  });
  window.addEventListener('popstate',()=>{
   const v=new URLSearchParams(location.search).get('hero');
-  if(shots[v])root.dataset.hero=v;
+  if(v==='2'||shots[v])root.dataset.hero=v;
   show();
  });
  new MutationObserver(show).observe(document.body,{attributes:true,attributeFilter:['data-mode']});

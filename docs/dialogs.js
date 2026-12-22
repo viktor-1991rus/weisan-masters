@@ -42,7 +42,7 @@ function gallery(o,index=0,big=false){
   <div class="machine-list">${o.machines.map(name=>`<span>${icon('lathe',18)}${name}</span>`).join('')}</div>
   ${!order&&o.works.length?`<h3>Работы на заказ</h3><p>${o.works.map(i=>workNames[i]).join(' · ')}</p>`:''}
 
-  <p class="note">Демонстрационная анкета. Примеры деталей подобраны по типу обработки. Фотографии с карты, из каталога и раздела «Ваши истории» WEISAN.</p></div>`}`,big?'large':'profile');
+  <p class="note">Демонстрационная анкета. Примеры деталей подобраны по типу обработки. В галерее использованы материалы WEISAN и иллюстрации.</p></div>`}`,big?'large':'profile');
  if(!big){
   d.insertAdjacentHTML('beforeend',contacts(o));
   if(!hasPhotos){

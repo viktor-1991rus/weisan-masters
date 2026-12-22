@@ -78,26 +78,6 @@ function gallery(o,index=0,big=false){
  display(index);
 }
 function profile(o){gallery(o)}
-function access(next,reason='contact'){
- if(user)return next();
- const contact=reason==='contact';
- const title=contact?content.login:reason==='apply'?'Войдите, чтобы заполнить анкету':'Личный кабинет';
- const text=contact?'После входа сможете написать мастеру на сайте или в его мессенджер. Если вы здесь впервые, создайте аккаунт.':'Войдите в личный кабинет или создайте аккаунт, чтобы разместить мастерскую на карте.';
- const d=modal(title,`<p>${text}</p>
-  <p class="notice">Демонстрационный режим. Вход без пароля, данные хранятся в этой вкладке.</p>
-  <div class="buttons"><button class="primary">Войти</button><button class="second">Создать аккаунт</button></div>`);
- const enter=name=>{user={name,messages:{}};save();d.close();next()};
- $('.primary',d).onclick=()=>enter('Мастер');
- $('.second',d).onclick=()=>{
-  const reg=modal('Создать аккаунт',`<form><label class="field">Как к вам обращаться?<input name="name" required maxlength="45" placeholder="Ваше имя"></label><p class="notice">Демоаккаунт доступен в этой вкладке. Регистрация на map.weisan.ru не выполняется.</p>
-  <button class="primary">Создать аккаунт</button></form>`);
-  $('form',reg).onsubmit=e=>{
-   e.preventDefault();const name=$('input',reg).value.trim();
-   if(!name)return $('input',reg).focus();
-   reg.close();enter(name);
-  };
- };
-}
 function connect(o,channel){
  access(()=>{
   if(channel==='site')return chat(o);
@@ -165,7 +145,7 @@ function application(){
  const d=modal('Анкета мастера',`<form id="ownerForm">
   <div class="progress"></div><h3 class="step-title"></h3>
   <fieldset>
-   <label class="field">Город<input name="city" required maxlength="60" placeholder="Например, Казань" value="${esc(app.city||'')}"><small>Укажите город мастерской. Точный адрес не нужен.</small></label>
+   <label class="field">Город<input name="city" ${user.city?'readonly':''} required maxlength="60" placeholder="Например, Казань" value="${esc(app.city||user.city||'')}"><small>Укажите город мастерской. Точный адрес не нужен.</small></label>
    <h3>Станки</h3><p>Отметьте все станки WEISAN, на которых работаете. Можно несколько.</p>
    ${groups.map((g,i)=>`<div class="model-group"><b>${types[i]}</b><div class="choices">${g.flatMap(k=>models[k]).map(m=>choice('machines',m,app.machines.includes(m))).join('')}</div></div>`).join('')}
    <label class="field">Что делаете на станке<textarea name="story" rows="2" maxlength="2000" placeholder="Например: «Точу втулки из бронзы и валы из стали».">${esc(app.story||'')}</textarea></label>
@@ -236,10 +216,19 @@ function application(){
   $('.primary',ok).onclick=()=>{ok.close();cabinet()};
  };
 }
+function showDocument(id,back){
+ const template=document.getElementById(id);
+ const d=modal(template.dataset.title,template.innerHTML,'document-panel '+id);
+ const footer=document.createElement('div');footer.className='document-actions';
+ const button=document.createElement('button');
+ button.className='primary';
+ button.textContent=back;
+ button.onclick=()=>d.close();
+ footer.append(button);
+ d.append(footer);
+}
 function rules(){
- modal('Правила публикации',`<p>Укажите станки WEISAN, на которых работаете, и город мастерской. Не публикуйте точный адрес или номер телефона.</p>
- <p>Используйте собственные фотографии. По желанию добавьте Telegram или ВКонтакте. Переписка на сайте доступна после входа.</p>
- <p>Отметьте, готовы ли вы принимать заказы или проводить тест-драйвы. Все анкеты проходят проверку перед размещением.</p>`);
+ showDocument('publication',$('#ownerForm')?'Вернуться к анкете':'Вернуться на карту');
 }
 $('#rules').onclick=rules;
 $('#apply').onclick=()=>access(application,'apply');

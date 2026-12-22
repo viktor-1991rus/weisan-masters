@@ -54,8 +54,8 @@ const sampleOwner={
 };
 const copy = {
  drive:{
-  title:'Тест-драйв станка WEISAN у владельца рядом с вами',
-  sub:'Найдите мастера, который уже работает на нужном станке. Приезжайте на тест-драйв: посмотрите станок в деле и спросите владельца о том, чего нет в каталоге.',
+  title:'Тест-драйв WEISAN рядом с вами',
+  sub:'Найдите владельца нужного станка и договоритесь о встрече в его мастерской.',
   cta:'Найти станок рядом',why:'Почему тест-драйв лучше обзоров',
   benefits:[
    ['lathe','Живой станок, а не фото','Услышите, как он работает, и подержите в руках детали, сделанные на нём.'],
@@ -74,8 +74,8 @@ const copy = {
   login:'Войдите, чтобы договориться о тест-драйве',list:'Владельцы станков'
  },
  order:{
-  title:'Закажите деталь у мастера рядом с вами',
-  sub:'Найдите мастера в своём городе, посмотрите фото его работ и договоритесь напрямую: пришлите эскиз или размеры и обсудите срок и цену.',
+  title:'Закажите деталь у мастера рядом',
+  sub:'Сравните работы мастеров. Отправьте эскиз и обсудите цену и срок напрямую.',
   cta:'Найти мастера',why:'Почему мастер с карты',
   benefits:[
    ['atlas','Мастер в вашем городе','Не нужно искать по объявлениям: на карте видно, кто рядом и на каком станке работает.'],
@@ -240,6 +240,7 @@ function refresh(){
    `<aside class="join-prompt"><span class="join-icon">${icon('mapPin',28)}</span><p><b>Есть станок WEISAN?</b> Разместите мастерскую бесплатно</p>
    <a href="#vladeltsam">Подробнее ${icon('arrow',17)}</a></aside>`);
 }
+setupHero(copy);
 function switchMode(mode,write=false){
  order=mode==='order';content=copy[mode];
  document.body.dataset.mode=mode;
@@ -250,13 +251,7 @@ function switchMode(mode,write=false){
  }
  document.title=(order?'Заказать деталь':'Тест-драйв станка')+' · Карта мастеров WEISAN';
  $$('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
- const compactHero=document.documentElement?.dataset.hero==='2';
- const title=compactHero?(order?'Закажите деталь у мастера рядом':'Тест-драйв WEISAN рядом с вами'):content.title;
- $('#main-title').textContent=title.replace('у владельца','у\u00a0владельца').replace('у мастера','у\u00a0мастера').replace('с вами','с\u00a0вами');
- $('#subtitle').textContent=compactHero?(order?
-  'Сравните работы мастеров. Отправьте эскиз и обсудите цену и срок напрямую.':
-  'Найдите владельца нужного станка и договоритесь о встрече в его мастерской.'):content.sub;
- $$('.intro .primary span,.mobile-search span').forEach(el=>el.textContent=content.cta);
+ $('.mobile-search span').textContent=content.cta;
  $('#benefits').innerHTML='<h2>'+content.why+'</h2>'+content.benefits.map(feature).join('');
  $('#finder-title').textContent=content.map;
  $('.find-copy p').textContent=content.hint;

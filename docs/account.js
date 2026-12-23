@@ -51,25 +51,7 @@ function access(next,reason='contact',initial='login'){
  const one=s=>$(s,d);
  const value=id=>one('#'+id).value.trim();
  const country=one('#country'),region=one('#region'),place=one('#place');
- function populate(field,options=[]){
-  field.length=1;
-  for(const name of options)field.add(new Option(name,name));
-  field.disabled=!options.length;
-  field.selectedIndex=0;
-  error(field,'');
- }
- populate(country,Object.keys(locationsDB.countries));
- country.onchange=()=>{
-  const code=locationsDB.countries[country.value];
-  populate(region,regionNames[code]);
-  if(code)locationsDB.load(code).catch(()=>{});
-  populate(place);
- };
- region.onchange=()=>{
-  populate(place);
-  place.disabled=!region.value;
- };
- country.onchange();
+ pickers.locationFields(country,region,place,error);
  const captions={login:title,register:'Создать аккаунт',recover:'Восстановить пароль',resetDemo:'Новый пароль'};
  const result=one('.auth-result');
  function paint(id,heading=captions[id],success=false){
@@ -121,7 +103,7 @@ function access(next,reason='contact',initial='login'){
   const form=one('form:not([hidden])');
   if(form.id==='register'){
    country.value='Россия';country.onchange();region.value='Республика Татарстан';region.onchange();
-   populate(place,['Казань']);place.selectedIndex=1;
+   place.add(new Option('Казань','Казань',false,true));
   }
   for(const el of $$('input:not([type=checkbox],.picker-input)',form)){
    el.value=({regName:'Иван Иванов',regPhone:'+7 000 000-00-00',regEmail:'demo@example.com',logLogin:'demo@example.com',resetLogin:'demo@example.com'})[el.id]||'Demo2026';

@@ -17,8 +17,8 @@
  .hero-stage .modes:before,.auth-switch:before{
   content:"";position:absolute;inset:var(--inset) auto var(--inset) var(--inset);z-index:-1;
   width:calc((100% - 2 * var(--inset) - var(--gutter))/2);
-  background:#edf5fb;border-radius:inherit;box-shadow:0 2px 6px #0002;
-  transition:translate var(--layer) var(--glide);pointer-events:none;
+  background:var(--button);border-radius:inherit;box-shadow:0 2px 6px #0002;
+  transition:translate var(--layer) var(--glide),background-color var(--swap);pointer-events:none;
  }
  .auth-switch:before{border-radius:9px;background:white;box-shadow:0 1px 5px #102f481a}
  body[data-mode=order] .modes:before,.registering .auth-switch:before{translate:calc(100% + var(--gutter)) 0}

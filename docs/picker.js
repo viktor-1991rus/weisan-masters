@@ -1,7 +1,32 @@
 'use strict';
 // Значения и зависимости хранятся в исходных select. Поле ввода служит только для поиска.
 const pickers=(()=>{
- const controls=new WeakMap();
+ const controls=new WeakMap(),places=new WeakMap(),regions=new WeakSet();
+ // Одна цепочка полей для карты и регистрации. Первый пункт — подсказка или сброс фильтра.
+ function locationFields(country,region,place,clearError){
+  places.set(place,{country,region});
+  regions.add(region);
+  function populate(field,options=[]){
+   field.length=1;
+   for(const name of options)field.add(new Option(name,name));
+   field.disabled=!options.length;
+   field.selectedIndex=0;
+   clearError?.(field,'');
+  }
+  populate(country,Object.keys(locationsDB.countries));
+  region.onchange=()=>{
+   populate(place);
+   place.disabled=!region.value;
+  };
+  country.onchange=()=>{
+   const code=locationsDB.countries[country.value];
+   populate(region,regionNames[code]);
+   if(code)locationsDB.load(code).catch(()=>{});
+   region.onchange();
+  };
+  country.onchange();
+  return country.onchange;
+ }
  const {normalize}=locationsDB;
  const placeTypes=new Map(Object.entries({г:'город',д:'деревня',дер:'деревня',с:'село',п:'поселок',пос:'поселок'}));
  const regionAliases=new Map(Object.entries({
@@ -11,7 +36,7 @@ const pickers=(()=>{
  function enhance(select){
   if(controls.has(select))return;
   const free=select.tagName==='INPUT';
-  const place=select.id==='place',city=select.id==='city';
+  const place=places.get(select);
   const dialog=select.closest('dialog');
   const label=select.labels[0];
   const input=free?select:document.createElement('input');
@@ -54,6 +79,7 @@ const pickers=(()=>{
    input.setAttribute('aria-invalid',select.getAttribute('aria-invalid')||'false');
    input.placeholder=select.options[0]?.text||'';
    input.value=select.value?select.selectedOptions[0].text:'';
+   input.title=[input.value,select.selectedOptions[0]?.dataset.area].filter(Boolean).join(' · ');
   }
   function close(){
    if(current!==control)return;
@@ -104,7 +130,7 @@ const pickers=(()=>{
     const choice=free?null:select.selectedOptions[0];
     const chosen=opt.region?choice?.value===opt.text&&choice.dataset.area===opt.area&&choice.dataset.region===opt.region:opt.selected;
     row.setAttribute('aria-selected',String(!!chosen));
-    row.setAttribute('aria-label',city&&opt.region?opt.text+', '+opt.region:opt.text);
+    row.setAttribute('aria-label',opt.text);
     const title=document.createElement('span');
     title.textContent=opt.text;
     const hint=[!place&&opt.region,opt.area].filter(Boolean).join(' · ');
@@ -126,15 +152,15 @@ const pickers=(()=>{
    const stamp=++request;
    let q=normalize(query);
    let kind='';
-   if(place||city||free){
+   if(place||free){
     const type=q.match(/^(г|д|п|с|пос|дер|город|деревня|село|поселок|хутор|станица) +/);
     if(type){
      kind=placeTypes.get(type[1])||type[1];
      q=q.slice(type[0].length);
     }
    }
-   if(select.id==='region')q=regionAliases.get(q)||q.replace(/^респ /,'республика ');
-   const local=free||place?[]:[...select.options].filter(o=>!o.disabled&&!o.dataset.extra&&
+   if(regions.has(select))q=regionAliases.get(q)||q.replace(/^респ /,'республика ');
+   const local=free?[]:[...select.options].filter(o=>!o.disabled&&(!place||!o.value)&&
     (o.value||(!select.required&&!q))&&normalize(o.text).includes(q));
    if(q)local.sort((a,b)=>Number(normalize(b.text).startsWith(q))-Number(normalize(a.text).startsWith(q)));
    function show(items,status){
@@ -155,9 +181,9 @@ const pickers=(()=>{
     highlight(q&&matches.length?0:selected<50?selected:-1);
    }
    if(free&&q.length<2)return show([],'Введите хотя бы две буквы');
-   if(!place&&!free&&(!city||q.length<2))return show(local);
-   const country=place?dialog.querySelector('#country').value:'';
-   const region=place?dialog.querySelector('#region').value:'';
+   if(!place&&!free)return show(local);
+   const country=place?.country.value||'';
+   const region=place?.region.value||'';
    const result=locationsDB.search(q,country,region);
    function display(items){
     if(stamp!==request||current!==control)return;
@@ -165,21 +191,11 @@ const pickers=(()=>{
      const filtered=items.filter(o=>normalize(o.area.split(',')[0])===kind);
      if(filtered.length)items=filtered;
     }
-    if(!city)return show(items);
-    const seen=new Set(local.map(o=>normalize(o.text)));
-    // A village can have the same name as a regional capital.
-    const cities=new Set(items.filter(o=>o.area.startsWith('город')).map(o=>o.key));
-    // Keep namesakes in other regions separate from the demo workshop.
-    const extra=items.filter(o=>{
-     if(o.key==='первомайское'&&o.region!=='Ленинградская область')return true;
-     if(cities.has(o.key)&&!o.area.startsWith('город'))return true;
-     return !seen.delete(o.key);
-    });
-    show([...local,...extra]);
+    show(local.concat(items));
    }
    if(!result.then)return display(result);
-   show(local,'Загружаем справочник…');
-   result.then(display,()=>show(local,'Не удалось загрузить список. Повторите ввод.'));
+   show([],'Загружаем справочник…');
+   result.then(display,()=>show([],'Не удалось загрузить список. Повторите ввод.'));
   }
   function open(){
    if(input.disabled||current===control)return;
@@ -189,7 +205,7 @@ const pickers=(()=>{
    list.showPopover?.();
    input.setAttribute('aria-expanded','true');
    if(!free){
-    input.placeholder=place?'Введите название':city?'Поиск города':'Начните вводить';
+    input.placeholder=place?'Введите название':'Начните вводить';
     input.value='';
    }
    render(input.value);
@@ -206,11 +222,10 @@ const pickers=(()=>{
    const changed=select.selectedIndex!==option.index;
    if(option.region){
     const picked=new Option(option.text,option.text,false,true);
-    picked.dataset.extra='1';
     picked.dataset.area=option.area;
     picked.dataset.region=option.region;
-    if(city)picked.locationPoint=option;
-    select.querySelector('[data-extra]')?.remove();
+    picked.locationPoint=option;
+    select.length=1;
     select.add(picked);
     select.selectedIndex=picked.index;
    }else select.selectedIndex=option.index;
@@ -277,5 +292,5 @@ const pickers=(()=>{
  window.addEventListener('resize',reposition);
  window.visualViewport?.addEventListener('resize',reposition);
  window.visualViewport?.addEventListener('scroll',reposition);
- return {mount,sync,suggest:enhance,focus:el=>(controls.get(el)?.input||el).focus()};
+ return {mount,sync,locationFields,suggest:enhance,focus:el=>(controls.get(el)?.input||el).focus()};
 })();

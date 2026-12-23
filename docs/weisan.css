@@ -1,7 +1,17 @@
 /* Карта мастеров · общие цвета, шапка и карта в graphite.css */
 body{
  --action:var(--blue);--action-hover:#0972b8;--action-pressed:#075f9a;
- --soft:#86cafe;--success:#5fee88;--yellow:#ffd24a;
+ --button:var(--blue);--button-text:white;--green:#5fee88;
+ --soft:#86cafe;--success:var(--green);--yellow:#ffd24a;
+}
+body[data-mode=order]{
+ --button:var(--green);--button-text:var(--ink);--soft:var(--green);
+ --action-hover:color-mix(in srgb,var(--green) 85%,white);
+ --action-pressed:color-mix(in srgb,var(--green) 80%,var(--ink));
+ /* Для тонких линий и текста на белом фоне нужен тёмный оттенок. */
+ --action:color-mix(in srgb,var(--green) 48%,var(--ink));
+ --link:color-mix(in srgb,var(--green) 32%,var(--ink));
+ --green-tint:color-mix(in srgb,var(--green) 16%,white);
 }
 .wrap{width:min(1280px,90%)}
 #account{padding:0 12px 0 22px;border-left:1px solid var(--hairline);margin-left:10px}
@@ -14,12 +24,10 @@ body{
 .modes{display:flex;gap:4px;padding:4px;border:1px solid #d6e0ea;border-radius:13px;background:white;margin-bottom:21px;max-width:505px}
 .modes button{min-height:48px;display:flex;align-items:center;justify-content:center;flex:1;gap:9px;font-size:clamp(14px,1.08vw,16px);font-weight:655;line-height:1.28;border-radius:9px}
 .modes i{height:21px;width:21px}
-.modes button:hover{background:#edf4fa}
-.modes [aria-pressed=true],.modes [aria-pressed=true]:hover{background:var(--action);color:white}
-.modes [aria-pressed=true] path{stroke:currentColor}
-/* Единая палитра основных действий в обоих режимах карты. */
-:is(.primary,.go-list,.profile [data-contact=site]){background:var(--action);color:white}
-:is(.primary,.go-list[href],.profile [data-contact=site]):hover{background:var(--action-hover)}
+.modes button[aria-pressed=false]:hover{background:#ffffff0d}
+.modes [aria-pressed=true] :is(path,.detail){stroke:currentColor}
+:is(.primary,.go-list,.profile [data-contact=site]){background:var(--button);color:var(--button-text)}
+:is(.primary,.go-list[href],.profile [data-contact=site]):hover{background:var(--action-hover);color:var(--button-text)}
 :is(.primary,.go-list[href],.profile [data-contact=site]):active{background:var(--action-pressed)}
 .go-list b{background:var(--action-pressed)}
 h2{font-size:clamp(20px,1.55vw,23px);font-weight:655}
@@ -42,12 +50,23 @@ h1{font-size:clamp(32px,3vw,45px);line-height:1.08;letter-spacing:-.042em;text-w
 .facts b,#steps b{color:var(--ink)}
 .facts span,.filters label span{color:#506178}
 .facts svg,.filters label>i:first-child,.filters label>i:last-child{color:var(--action)}
-.filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;margin-bottom:6px}
-[data-mode=order] .filters{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.filters{grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.2fr)) auto;gap:10px;margin-bottom:6px}
+[data-mode=order] .filters{grid-template-columns:1.2fr 1fr repeat(2,1.3fr) auto}
+@media(min-width:761px) and (max-width:1199px){
+ .filters,[data-mode=order] .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #workField{grid-column:span 2}
+}
+@media(min-width:1200px){
+ .filters label{padding:0 12px;gap:8px;grid-template-columns:19px minmax(0,1fr) 14px}
+ .filters label>i:first-child{width:19px;height:19px}
+ .filters label span{font-size:11px}
+ .go-list{padding-inline:16px;gap:7px}
+}
 .filters label{border-color:#cddae7;background:white;height:58px}
 .filters label:focus-within,.filters label:hover{background:white;border-color:var(--action)}
 .filters label:has(option:not(:first-child):checked){border-color:var(--action)}
-#seriesField:has(select:disabled){background:#f6f8fb;color:#657689}
+.filters label:has(select:disabled){background:#f6f8fb;color:#657689;border-color:#d6e0ea}
+.filters label:has(select:disabled)>i{color:#8b9db0}
 .subfilters,#testFilter,.toggle,.bar,footer .wrap,footer a{display:flex;align-items:center}
 .subfilters{gap:12px;justify-content:flex-end;margin-bottom:16px}
 #testFilter{gap:20px;margin-right:auto}
@@ -206,6 +225,12 @@ html:has(.panel[open]){overflow:hidden}
 .second,.panel .primary{padding:11px 20px;min-height:46px;font-size:14px;justify-content:center;border-radius:10px;font-weight:650;cursor:pointer}
 .second{color:var(--link);background:#e8f4fd}
 .second:hover{background:#d7eeff}
+body[data-mode=order] #count,body[data-mode=order] :is(.contacts button,.second,.join-prompt a,.nearby-note){background:var(--green-tint);color:var(--link)}
+body[data-mode=order] :is(.contacts button,.second,.join-prompt a):hover{background:color-mix(in srgb,var(--green) 32%,white)}
+body[data-mode=order] .contacts button[data-contact=site]{background:var(--button);color:var(--button-text);border-color:transparent}
+body[data-mode=order] .contacts button[data-contact=site]:hover{background:var(--action-hover)}
+body[data-mode=order] .contacts button[data-contact=site]:active{background:var(--action-pressed)}
+body[data-mode=order] :is(.subfilters,.bar) .text-btn:hover{color:var(--action)}
 .panel .notice,.cash{margin:20px 0;padding:16px 18px;font-size:13px;border-radius:12px;background:#f0f6fb;color:#32516e}
 .panel h3{margin:20px 0 8px;line-height:1.35;font-size:17px}
 .panel-body>h3:first-child,.cash h3,.panel .bar h3{margin-top:0}

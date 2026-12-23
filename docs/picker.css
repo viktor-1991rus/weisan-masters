@@ -12,11 +12,11 @@
 .filters label>.picker-input{
  pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;min-width:0;outline:0;
  background:transparent;border:0;border-radius:inherit;color:var(--ink);font-weight:610;
- padding:20px 34px 0 52px;font-size:15px;text-overflow:ellipsis;
+ padding:20px 30px 0 39px;font-size:14px;text-overflow:ellipsis;
 }
 .filters .picker-input::placeholder{color:inherit;opacity:1}
 .filters .picker-input:is(:disabled,[aria-expanded=true])::placeholder{color:var(--muted);font-weight:500}
-.filters label:has(.picker-input:focus){box-shadow:0 0 0 3px #1084d11c;border-color:var(--action)}
+.filters label:has(.picker-input:focus){box-shadow:0 0 0 3px color-mix(in srgb,var(--action) 11%,transparent);border-color:var(--action)}
 .filters label>i{position:relative;z-index:1}
 .picker-list{
  position:fixed;inset:auto;z-index:1000;margin:0;padding:5px;border:1px solid #d5e0eb;
@@ -35,12 +35,14 @@
 .picker-list [aria-selected=true]:after{
  content:"";width:6px;height:11px;rotate:45deg;border:solid currentColor;border-width:0 2px 2px 0;margin:-3px 4px 0;flex:none;
 }
-.picker-list .active{color:#08598e;background:#e8f4fd}
+body[data-mode=order] .picker-list{--option-text:var(--link);--option-bg:var(--green-tint)}
+.picker-list .active{color:var(--option-text,#08598e);background:var(--option-bg,#e8f4fd)}
 @media (hover:hover){
  .picker-list:has([role=option]:hover) .active:not(:hover){background:transparent}
- .picker-list [role=option]:hover{background:#e8f4fd;color:#08598e}
+ .picker-list [role=option]:hover{background:var(--option-bg,#e8f4fd);color:var(--option-text,#08598e)}
 }
-@media(max-width:1150px){.filters label>.picker-input{padding-left:39px;font-size:14px}}
+@media(min-width:1151px) and (max-width:1199px){.filters label>.picker-input{padding-left:52px}}
+@media(min-width:1200px) and (max-width:1300px){.filters label>.picker-input{font-size:13px}}
 @media(max-width:970px){.filters label>.picker-input{padding-inline:29px 22px;font-size:13px}}
 @media(max-width:760px){
  .filters label>.picker-input{padding:17px 22px 0 30px}

@@ -46,10 +46,10 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
  color:#d5e0ec;border-radius:99px;font-weight:600;transition:background .2s,color .2s;
 }
 .hero-stage .modes button[aria-pressed=true]{
- color:#14283a;background:#edf5fb;box-shadow:0 2px 6px #0002;
+ color:var(--button-text);background:var(--button);box-shadow:0 2px 6px #0002;
 }
-.modes button[aria-pressed=true] i{color:var(--blue)}
-.hero-stage .modes button:not([aria-pressed=true]) i{color:inherit}
+.hero-stage .modes [data-mode=order]:not([aria-pressed=true]){color:var(--green)}
+.hero-stage .modes [data-mode=drive]:not([aria-pressed=true]){color:#86cafe}
 .hero-stage .modes button:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
 .hero-stage .actions{gap:28px}
 .hero-stage .owner-link{
@@ -59,7 +59,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 .hero-stage .owner-link strong{color:white;font-weight:610;font-size:14px}
 .hero-stage .owner-link i{
  position:absolute;top:50%;right:0;transform:translateY(-50%);width:35px;height:35px;
- padding:8px;color:var(--soft);background:#8acbff12;border:1px solid #95c7ea87;border-radius:50%;transition:background .2s,color .2s;
+ padding:8px;color:var(--soft);background:color-mix(in srgb,var(--soft) 7%,transparent);border:1px solid color-mix(in srgb,var(--soft) 52%,transparent);border-radius:50%;transition:background .2s,color .2s;
 }
 .hero-stage .owner-link:hover i{background:var(--soft);color:#112032}
 .hero-stage .owner-link:hover strong{color:var(--soft)}

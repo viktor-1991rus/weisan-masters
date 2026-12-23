@@ -28,25 +28,25 @@ const workshops={'Первомайское':73,'Саров':91,'Приозерс
 const portraits=[73,91,51];
 const workshopPhoto=city=>'media/owners/master_'+workshops[city]+'.jpg';
 const owners = [
- ['Иван Е.','Первомайское',['RC210H800D MAX'],true,[0],['part1','bushings'],'Втулки и шайбы по образцу','Точу втулки и шайбы по образцу или эскизу.','tg'],
- ['Максим В.','Москва',['WM210H400','BF20M'],true,[1,0],['knob','p21','part2'],'Оснастка для мастерской','Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
- ['Илья Ф.','Саров',['WX360K1000 MAX'],true,[0],['part3','p27'],'Штуцеры и переходники','Работаю с латунью и сталью. Точу штуцеры и переходники.','vk'],
- ['Дмитрий','Приозерск',['RC210F400'],true,[0],['p42'],'Стальные опоры по размерам'],
- ['Егор Д.','Миасс',['RC210H600'],true,[0],[],''],
- ['Алексей М.','Людиново',['RC210F600'],false,[0],['rings','p22'],'Кольца и шкивы'],
- ['Андрей','Владимир',['RC280H660D MAX','WM210H400'],true,[],['p52'],'Поводковые центры для станков'],
- ['Павел','Обнинск',['RC210F400'],false,[],['sprocket','rotor'],'Расточка деталей мотоциклов'],
- ['Антон У.','Казань',['WX360K1000 MAX','RC210F600'],true,[0],['shaft','p23'],'Обработка валов и шкивов','Покажу мастерскую и расскажу о выборе оснастки.','vk'],
- ['Сергей Е.','Калуга',['RC210F400','RC210H600'],false,[0],['gauge','p36'],'Токарные работы по латуни'],
- ['Сергей З.','Нижний Тагил',['RC210F400','WM210H400'],true,[],['handle'],'Рукоятки с накаткой'],
- ['Борис М.','Новосибирск',['RC280H660D MAX'],true,[],['housing','p24'],'Расточка крышек и шкивов'],
- ['Иван А.','Самара',['RC250H550'],true,[0],['clamp','p47'],'Струбцины и планшайбы','','tg'],
- ['Андрей П.','Пермь',['BF13'],true,[1],['brass'],'Фрезеровка пазов в латуни'],
- ['Павел Ю.','Воронеж',['BF28ML','GFW5012'],true,[1,2],['nuts','round'],'Фрезеровка и распил металла','Фрезерую пазы, режу стальной прокат в размер.','both'],
- ['Артур М.','Уфа',['BF32ML'],false,[1],['plate'],'Фрезеровка плит и пазов','','vk'],
- ['Сергей К.','Тула',['GFW5012'],true,[2],['tubes'],'Распил профильных труб в размер']
-].map(([name,city,machines,ready,works,images,specialty,text='',social=''],i)=>({
- id:i+1,name,city,machines,ready,works,images,specialty,text,
+ ['Иван Е.','Первомайское','Ленинградская область',['RC210H800D MAX'],true,[0],['part1','bushings'],'Втулки и шайбы по образцу','Точу втулки и шайбы по образцу или эскизу.','tg'],
+ ['Максим В.','Москва','Москва',['WM210H400','BF20M'],true,[1,0],['knob','p21','part2'],'Оснастка для мастерской','Делаю кронштейны, гайки и оснастку для домашней мастерской.','both'],
+ ['Илья Ф.','Саров','Нижегородская область',['WX360K1000 MAX'],true,[0],['part3','p27'],'Штуцеры и переходники','Работаю с латунью и сталью. Точу штуцеры и переходники.','vk'],
+ ['Дмитрий','Приозерск','Ленинградская область',['RC210F400'],true,[0],['p42'],'Стальные опоры по размерам'],
+ ['Егор Д.','Миасс','Челябинская область',['RC210H600'],true,[0],[],''],
+ ['Алексей М.','Людиново','Калужская область',['RC210F600'],false,[0],['rings','p22'],'Кольца и шкивы'],
+ ['Андрей','Владимир','Владимирская область',['RC280H660D MAX','WM210H400'],true,[],['p52'],'Поводковые центры для станков'],
+ ['Павел','Обнинск','Калужская область',['RC210F400'],false,[],['sprocket','rotor'],'Расточка деталей мотоциклов'],
+ ['Антон У.','Казань','Республика Татарстан',['WX360K1000 MAX','RC210F600'],true,[0],['shaft','p23'],'Обработка валов и шкивов','Покажу мастерскую и расскажу о выборе оснастки.','vk'],
+ ['Сергей Е.','Калуга','Калужская область',['RC210F400','RC210H600'],false,[0],['gauge','p36'],'Токарные работы по латуни'],
+ ['Сергей З.','Нижний Тагил','Свердловская область',['RC210F400','WM210H400'],true,[],['handle'],'Рукоятки с накаткой'],
+ ['Борис М.','Новосибирск','Новосибирская область',['RC280H660D MAX'],true,[],['housing','p24'],'Расточка крышек и шкивов'],
+ ['Иван А.','Самара','Самарская область',['RC250H550'],true,[0],['clamp','p47'],'Струбцины и планшайбы','','tg'],
+ ['Андрей П.','Пермь','Пермский край',['BF13'],true,[1],['brass'],'Фрезеровка пазов в латуни'],
+ ['Павел Ю.','Воронеж','Воронежская область',['BF28ML','GFW5012'],true,[1,2],['nuts','round'],'Фрезеровка и распил металла','Фрезерую пазы, режу стальной прокат в размер.','both'],
+ ['Артур М.','Уфа','Республика Башкортостан',['BF32ML'],false,[1],['plate'],'Фрезеровка плит и пазов','','vk'],
+ ['Сергей К.','Тула','Тульская область',['GFW5012'],true,[2],['tubes'],'Распил профильных труб в размер']
+].map(([name,city,region,machines,ready,works,images,specialty,text='',social=''],i)=>({
+ id:i+1,name,city,country:'Россия',region,machines,ready,works,images,specialty,text,
  avatar:workshops[city]?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
 })).filter(owner=>owner.images.length || owner.avatar);
@@ -60,7 +60,7 @@ const copy = {
    ['talk','Честный ответ владельца','Он работает на станке каждый день и расскажет и о сильных сторонах, и о мелочах.'],
    ['atlas','Рядом с вами','Выберите мастера в своём городе или по пути и договоритесь напрямую.']
   ],
-  map:'Где пройти тест-драйв', hint:'Выберите серию станка и город.',
+  map:'Где пройти тест-драйв', hint:'Выберите серию станка и укажите, где искать владельца.',
   how:'Как пройти тест-драйв',
   steps:[
    ['Выберите серию и город','На карте останутся владельцы нужного станка. Включите «Только с тест-драйвом», чтобы увидеть тех, кто готов принять гостей.'],
@@ -79,7 +79,7 @@ const copy = {
    ['photos','Работы видно до заказа','В анкете — фото деталей мастера. Сразу понятно, справится ли он с вашей задачей.'],
    ['talk','Договариваетесь напрямую','Пришлите мастеру эскиз или размеры и обсудите срок и цену без посредников.']
   ],
-  map:'Мастера, которые берут заказы',hint:'Выберите вид работ и город.',
+  map:'Мастера, которые берут заказы',hint:'Выберите вид работ и укажите, где искать мастера.',
   how:'Как заказать деталь',
   steps:[
    ['Выберите вид работ','На карте останутся мастера, которые делают такие детали на заказ.'],
@@ -191,7 +191,8 @@ function options(arr,label){return `<option value="">${label}</option>`+arr.map(
 const typeField=$('#type'), seriesField=$('#series'), cityField=$('#city'), workField=$('#work'), readyField=$('#ready');
 typeField.innerHTML=options(types,'Все станки');
 workField.innerHTML=options(workNames,'Все работы');
-cityField.innerHTML=options([...new Set(owners.map(o=>o.city))].sort((a,b)=>a.localeCompare(b,'ru')),'Все города');
+const countryField=$('#mapCountry'),regionField=$('#mapRegion');
+const resetLocation=pickers.locationFields(countryField,regionField,cityField);
 function seriesOptions(){
  const group=groups[types.indexOf(typeField.value)];
  seriesField.innerHTML=options(group||[],group?'Все серии':'Сначала тип');
@@ -211,20 +212,20 @@ function searchResults(){
   if(readyField.checked&&!o.ready) return false;
   return !typeField.value||o.machines.some(m=>seriesField.value?family(m)===seriesField.value:groups[types.indexOf(typeField.value)].includes(family(m)));
  });
- const city=cityField.value;
- if(!city||!eligible.length)return {hits:eligible};
- // Одноимённые пункты из справочника могут находиться в других регионах.
- const selected=cityField.selectedOptions[0];
- if(!selected.dataset.extra){
-  const local=eligible.filter(o=>o.city===city);
-  if(local.length)return {hits:local};
- }
- const origin=selected.locationPoint||atlas.coordinates(city);
+ const country=countryField.value,region=regionField.value,city=cityField.value;
+ const regional=eligible.filter(o=>(!country||o.country===country)&&(!region||o.region===region));
+ if(!city||!eligible.length)return {hits:regional,needsPlace:!regional.length&&!!eligible.length};
+ const origin=cityField.selectedOptions[0].locationPoint;
+ // В одном регионе могут совпадать названия города и деревни.
+ const local=regional.filter(o=>o.city===city&&(
+  o.city==='Первомайское'?origin.area==='посёлок, Выборгский район':origin.area.startsWith('город')
+ ));
+ if(local.length)return {hits:local};
  const hits=eligible.map(o=>({...o,distance:kilometers(origin,atlas.coordinates(o.city))}))
   .sort((a,b)=>a.distance-b.distance);
  return {hits,origin};
 }
-function reset(){ $('.filters').reset();readyField.checked=false;seriesOptions();pickers.sync($('.filters'));refresh() }
+function reset(){ $('.filters').reset();resetLocation();readyField.checked=false;seriesOptions();pickers.sync($('.filters'));refresh() }
 function revealCards(limit){
  const cards=$$('#list article');
  cards.forEach((card,i)=>card.hidden=i>=limit);
@@ -238,7 +239,7 @@ function revealCards(limit){
 }
 let rendered=false;
 function refresh(){
- const {hits,origin}=searchResults();
+ const {hits,origin,needsPlace}=searchResults();
  const note=$('.nearby-note');
  note.hidden=!origin;
  const caption=$('.demo-caption');
@@ -258,7 +259,9 @@ function refresh(){
   seriesField.value?`По выбранным фильтрам владельцев станков серии ${seriesField.value} пока нет.`:
   'По выбранным фильтрам владельцев станков пока нет.';
  $('.no-results strong').textContent=empty;
- $('.no-results p').textContent='Попробуйте снять часть фильтров.';
+ $('.no-results p').textContent=needsPlace
+  ?'Выберите населённый пункт, чтобы увидеть ближайших мастеров.'
+  :'Попробуйте снять часть фильтров.';
  $('.no-results').hidden=!!n;
  $('#map').inert=!n;
  $('#count').textContent=$('.go-list b').textContent=n;

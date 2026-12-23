@@ -48,7 +48,7 @@ body:not([data-mode=order]) .order-copy,body[data-mode=order] .drive-copy{visibi
 .hero-stage .modes button[aria-pressed=true]{
  color:var(--button-text);background:var(--button);box-shadow:0 2px 6px #0002;
 }
-.hero-stage .modes [data-mode=order]:not([aria-pressed=true]){color:var(--green)}
+.hero-stage .modes [data-mode=order]:not([aria-pressed=true]){color:var(--teal)}
 .hero-stage .modes [data-mode=drive]:not([aria-pressed=true]){color:#86cafe}
 .hero-stage .modes button:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
 .hero-stage .actions{gap:28px}

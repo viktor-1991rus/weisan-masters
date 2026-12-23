@@ -35,7 +35,7 @@
 .picker-list [aria-selected=true]:after{
  content:"";width:6px;height:11px;rotate:45deg;border:solid currentColor;border-width:0 2px 2px 0;margin:-3px 4px 0;flex:none;
 }
-body[data-mode=order] .picker-list{--option-text:var(--link);--option-bg:var(--green-tint)}
+body[data-mode=order] .picker-list{--option-text:var(--link);--option-bg:var(--order-tint)}
 .picker-list .active{color:var(--option-text,#08598e);background:var(--option-bg,#e8f4fd)}
 @media (hover:hover){
  .picker-list:has([role=option]:hover) .active:not(:hover){background:transparent}

@@ -1,17 +1,17 @@
 /* Карта мастеров · общие цвета, шапка и карта в graphite.css */
 body{
  --action:var(--blue);--action-hover:#0972b8;--action-pressed:#075f9a;
- --button:var(--blue);--button-text:white;--green:#5fee88;
- --soft:#86cafe;--success:var(--green);--yellow:#ffd24a;
+ --button:var(--blue);--button-text:white;
+ --soft:#86cafe;--success:#5fee88;--yellow:#ffd24a;
 }
 body[data-mode=order]{
- --button:var(--green);--button-text:var(--ink);--soft:var(--green);
- --action-hover:color-mix(in srgb,var(--green) 85%,white);
- --action-pressed:color-mix(in srgb,var(--green) 80%,var(--ink));
+ --button:var(--teal);--button-text:var(--ink);--soft:var(--teal);
+ --action-hover:color-mix(in srgb,var(--teal) 85%,white);
+ --action-pressed:color-mix(in srgb,var(--teal) 80%,var(--ink));
  /* Для тонких линий и текста на белом фоне нужен тёмный оттенок. */
- --action:color-mix(in srgb,var(--green) 48%,var(--ink));
- --link:color-mix(in srgb,var(--green) 32%,var(--ink));
- --green-tint:color-mix(in srgb,var(--green) 16%,white);
+ --action:color-mix(in srgb,var(--teal) 48%,var(--ink));
+ --link:color-mix(in srgb,var(--teal) 32%,var(--ink));
+ --order-tint:color-mix(in srgb,var(--teal) 16%,white);
 }
 .wrap{width:min(1280px,90%)}
 #account{padding:0 12px 0 22px;border-left:1px solid var(--hairline);margin-left:10px}
@@ -225,8 +225,8 @@ html:has(.panel[open]){overflow:hidden}
 .second,.panel .primary{padding:11px 20px;min-height:46px;font-size:14px;justify-content:center;border-radius:10px;font-weight:650;cursor:pointer}
 .second{color:var(--link);background:#e8f4fd}
 .second:hover{background:#d7eeff}
-body[data-mode=order] #count,body[data-mode=order] :is(.contacts button,.second,.join-prompt a,.nearby-note){background:var(--green-tint);color:var(--link)}
-body[data-mode=order] :is(.contacts button,.second,.join-prompt a):hover{background:color-mix(in srgb,var(--green) 32%,white)}
+body[data-mode=order] #count,body[data-mode=order] :is(.contacts button,.second,.join-prompt a,.nearby-note){background:var(--order-tint);color:var(--link)}
+body[data-mode=order] :is(.contacts button,.second,.join-prompt a):hover{background:color-mix(in srgb,var(--teal) 32%,white)}
 body[data-mode=order] .contacts button[data-contact=site]{background:var(--button);color:var(--button-text);border-color:transparent}
 body[data-mode=order] .contacts button[data-contact=site]:hover{background:var(--action-hover)}
 body[data-mode=order] .contacts button[data-contact=site]:active{background:var(--action-pressed)}

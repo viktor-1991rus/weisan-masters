@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 533" preserveAspectRatio="none">
+  <defs>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <!-- Outside the outline of the operator, lathe and workpieces. -->
+  <path fill="white" fill-rule="evenodd" filter="url(#soft)" d="
+    M-35 -35 H835 V568 H-35 Z
+    M537 12 C572 9 589 35 589 78 Q591 101 573 129
+    Q616 125 653 143 L748 181 Q797 209 776 242
+    L705 319 L665 356 L647 352 L652 540 H456 L461 409
+    L176 410 L176 363 L199 360 L200 267 L215 258
+    L213 230 L286 220 L301 208 L337 207 L346 222
+    L398 192 L432 160 Q448 141 501 135
+    Q480 103 490 59 Q493 15 537 12 Z
+    M645 231 L709 219 L677 247 L650 288 Z"/>
+</svg>

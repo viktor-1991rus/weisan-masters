@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
+  <title>Личный кабинет — WEISAN</title>
+  <link rel="stylesheet" href="graphite.css">
+  <link rel="stylesheet" href="cabinet.css?v=9">
+  <script defer src="cabinet.js?v=9"></script>
+  <link rel="stylesheet" href="site-header.css?v=1">
+</head>
+<body>
+<header class="site-header" data-page="cabinet"><script src="site-header.js?v=1"></script></header>
+<div class="arrival" aria-hidden="true">
+  <div class="drawing">
+    <img src="cabinet-logo.svg?v=2" width="276" height="97" alt="">
+    <svg viewBox="-200 -200 400 400" stroke-width=".8" fill="none" stroke="currentColor">
+      <defs>
+        <g id="chuck-jaw">
+          <path fill="var(--ink)" d="M-23 -155H23V-82L16 -75V-69H-16V-75L-23 -82Z"/>
+          <path d="M-16 -153V-75H16V-153M-23 -126H23M-23 -101H23M-23 -82H23"/>
+          <circle cy="-88" r="6"/><circle cy="-114" r="6"/>
+          <path d="M-3 -88H3M0 -91V-85M-3 -114H3M0 -117V-111"/>
+        </g>
+        <g id="chuck-bolt" transform="translate(0 -128)">
+          <circle r="13"/><circle r="10"/><path d="M-6 0L-3 -5H3L6 0L3 5H-3Z"/>
+        </g>
+      </defs>
+      <g opacity=".55" stroke-dasharray="14 5 2 5">
+        <path d="M-350 0H330M0 -220V220M-175 175L175 -175"/>
+        <circle r="128"/>
+      </g>
+      <circle r="183" stroke-width="8" pathLength="180" stroke-dasharray=".16 .84"/>
+      <circle r="187" stroke-width="16" pathLength="36" stroke-dasharray=".04 .96"/>
+      <g opacity=".65" stroke-width=".65">
+        <path d="M-192 -182H-282M-192 182H-282M-262 -192V192M192 -182H282M192 182H282M262 -192V192"/>
+        <path d="M-267 -170L-262 -182L-257 -170M-267 170L-262 182L-257 170M257 -170L262 -182L267 -170M257 170L262 182L267 170"/>
+        <path d="M128 -128L220 -220H390M-128 128L-220 220H-390"/>
+        <circle cx="128" cy="-128" r="3"/><circle cx="-128" cy="128" r="3"/>
+      </g>
+      <g class="chuck">
+        <circle r="168"/><circle r="161"/><circle r="155"/>
+        <circle r="98"/><circle r="94"/><circle r="76"/>
+        <g><use href="#chuck-jaw"/></g>
+        <g transform="rotate(120)"><use href="#chuck-jaw"/></g>
+        <g transform="rotate(240)"><use href="#chuck-jaw"/></g>
+        <use href="#chuck-bolt" transform="rotate(60)"/><use href="#chuck-bolt" transform="rotate(180)"/><use href="#chuck-bolt" transform="rotate(300)"/>
+      </g>
+      <circle class="scribe" r="174" stroke="var(--teal)" stroke-width="3" pathLength="100" stroke-dasharray="55 100" transform="rotate(-90)"/>
+      <circle r="69" fill="var(--ink)"/><circle r="65"/>
+    </svg>
+  </div>
+</div>
+<div class="cabinet">
+  <div class="side">
+    <div class="side-inner">
+      <nav class="tabs" aria-label="Разделы кабинета">
+        <div class="tab-marker" aria-hidden="true"></div>
+        <a href="#account"><i data-i="user"></i><span>Ваш аккаунт</span><small>Аккаунт</small></a>
+        <a href="#workshop"><i data-i="machine"></i><span>Анкета мастера</span><small>Анкета</small></a>
+        <a href="#referral"><i data-i="gift"></i><span>Реферальная программа</span><small>Программа</small></a>
+        <a href="#messages"><i data-i="chat"></i><span>Сообщения</span><small>Чаты</small><b id="unread"></b></a>
+      </nav>
+
+      <div class="site-links" role="group" aria-labelledby="temp-label">
+        <span class="temp-label" id="temp-label">Временно</span>
+        <a href="index.html" class="map-link" aria-label="Карта мастеров"><i data-i="map"></i><span>Карта мастеров</span></a>
+        <a href="v3.html" class="machine-link"><i data-i="machine"></i>Карточка станка</a>
+      </div>
+      <div class="user-links">
+        <div class="person">
+          <button id="user-menu" aria-label="Меню профиля" aria-expanded="false" aria-controls="dropdown"><b id="avatar"></b><span id="shortname"></span><i data-i="down"></i></button>
+          <div id="dropdown" hidden>
+            <a href="#account">Ваш аккаунт</a><a href="#workshop">Анкета мастера</a>
+            <div class="temporary" role="group" aria-labelledby="temp-mobile">
+              <span class="temp-label" id="temp-mobile">Временно</span>
+              <a href="index.html">Карта мастеров</a><a href="v3.html">Карточка станка</a>
+            </div>
+            <button id="exit">Выйти из демо</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <main>
+    <section id="account" class="page" aria-label="Ваш аккаунт">
+      <h1>Личный кабинет</h1>
+      <div class="duo">
+        <div class="account-main">
+          <article class="workshop-cover">
+            <div class="cover-title"><h2>Анкета мастера</h2><span class="stage">Черновик</span></div>
+            <p id="guide">Завершите анкету, чтобы разместить мастерскую на карте WEISAN.</p>
+            <div class="cover-bar">
+              <div class="completion">
+                <div class="line"><span>Заполненность анкеты</span><strong class="ratio"></strong></div>
+                <progress max="100" aria-label="Заполненность анкеты"></progress>
+              </div>
+              <a class="action" href="#workshop"><span id="continue">Продолжить заполнение</span><i data-i="arrow"></i></a>
+            </div>
+          </article>
+          <article class="paper alerts">
+            <h2>Оповещения</h2>
+            <label class="setting"><span>Новые сообщения<small>Когда вам пишут на сайте</small></span><input type="checkbox" role="switch" checked></label>
+            <label class="setting"><span>Новые мастера рядом<small>Когда на карте появляется мастер из вашего города</small></span><input type="checkbox" role="switch"></label>
+          </article>
+        </div>
+        <article class="paper personal">
+          <h2>Личные данные</h2>
+          <dl class="profile-info">
+            <div><dt><i data-i="user"></i>Имя</dt><dd id="realname"></dd></div>
+            <div><dt><i data-i="phone"></i>Телефон</dt><dd id="phone"></dd></div>
+            <div><dt><i data-i="email"></i>Электронная почта</dt><dd id="email"></dd></div>
+            <div><dt><i data-i="pin"></i>Населённый пункт</dt><dd>Казань, Татарстан</dd></div>
+          </dl>
+          <p class="locked"><i data-i="lock"></i>После регистрации изменить населённый пункт нельзя.</p>
+          <button class="edit-link" id="edit" aria-label="Редактировать личные данные"><i data-i="edit"></i>Редактировать</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="workshop" class="page" hidden aria-label="Анкета мастера">
+      <h1>Анкета мастера</h1>
+      <article class="paper sent" hidden>
+        <i data-i="check"></i><h2>Анкета на проверке</h2>
+        <p>После одобрения мастерская появится на карте. В демоверсии анкета остаётся в браузере.</p>
+        <button class="action" id="amend">Изменить анкету</button>
+      </article>
+      <div class="duo" id="editor">
+        <form class="stack" id="application" autocomplete="off">
+          <article class="fields">
+            <h2>Моя мастерская</h2>
+            <div class="pair">
+              <label>Населённый пункт<input value="Казань, Татарстан" readonly></label>
+              <label>Адрес<input id="address" placeholder="Улица и дом, необязательно" maxlength="160"></label>
+            </div>
+            <div><h3>Станки WEISAN</h3><p class="hint">Выберите одну или несколько моделей</p>
+              <div class="chips" id="models"></div><p class="error" id="model-error" role="alert"></p>
+            </div>
+            <div>
+              <label class="setting">Готов провести тест-драйв<input id="drive" type="checkbox" role="switch" checked></label>
+              <label class="setting">Готов принимать заказы<input id="orders" type="checkbox" role="switch" checked></label>
+              <div class="chips" id="services"></div><p class="error" id="service-error" role="alert"></p>
+            </div>
+          </article>
+          <article class="fields">
+            <div><h2>Способы связи</h2><p class="hint">Вам всегда можно написать на сайте. Мессенджеры указывать необязательно.</p></div>
+            <div class="channels"><label>MAX<input placeholder="Ссылка на профиль" maxlength="160"></label><label>Telegram<input placeholder="@username" maxlength="160"></label><label>ВКонтакте<input placeholder="vk.com/…" maxlength="160"></label></div>
+          </article>
+          <article class="fields">
+            <h2>Фотографии и описание</h2>
+            <div><h3>Ваше фото со станком</h3><p class="hint">JPEG или PNG до 10 МБ. Нажмите на фото, чтобы заменить его.</p><div id="portrait" class="gallery"></div></div>
+            <div><h3>Дополнительные фотографии</h3><p class="hint">До 5 фото работ или мастерской. JPEG или PNG до 10 МБ каждое.</p>
+            <div id="extra" class="gallery"></div></div>
+            <p class="error" role="alert" id="photo-error"></p>
+            <label>О себе<textarea id="story" rows="4" maxlength="800" placeholder="Расскажите о своём опыте">Работаю с латунью и сталью. Точу втулки и валы по чертежам, могу показать станок в работе.</textarea><small id="counter"></small></label>
+            <p class="locked"><i data-i="lock"></i>Контакты видны только пользователям, вошедшим в аккаунт.</p>
+            <div class="legal">Перед отправкой прочитайте <button type="button" class="inline" data-doc="publication">правила публикации</button>. Нажимая «Отправить анкету», вы принимаете <button type="button" class="inline" data-doc="terms">условия сервиса</button> и даёте <a class="inline" href="https://wm210.ru/privacy" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>.</div>
+            <button class="action">Отправить анкету<i data-i="arrow"></i></button>
+          </article>
+        </form>
+        <aside class="paper score">
+          <div class="line"><h2>Заполнение анкеты</h2><strong class="ratio"></strong></div>
+          <progress max="100" aria-label="Заполненность анкеты"></progress>
+          <p class="hint">Чем полнее анкета, тем выше она в списке мастеров.</p>
+          <button id="points" class="edit-link" type="button" aria-controls="criteria" aria-expanded="false">Как набрать баллы<i data-i="down"></i></button>
+          <div id="criteria"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="referral" class="page" hidden aria-label="Реферальная программа">
+      <h1>Реферальная программа</h1>
+      <div class="duo">
+        <article class="benefits">
+          <h2>Зарабатывайте вместе с WEISAN</h2>
+          <p>Рекомендуйте станки и получайте вознаграждение за покупки по вашей ссылке или промокоду.</p>
+          <div><i data-i="gift"></i><h3>1% от покупки, минимум 2 000 ₽</h3><p>За каждую продажу станка по вашей рекомендации.</p></div>
+          <div><i data-i="link"></i><h3>Личная ссылка и промокод</h3><p>Поделитесь ссылкой в переписке или назовите промокод покупателю.</p></div>
+          <div><i data-i="calendar"></i><h3>Отчёт первого числа каждого месяца</h3><p>Отчёт о продажах и сумме вознаграждения придёт на контакт из анкеты.</p></div>
+          <div><i data-i="card"></i><h3>Выплата по договорённости</h3><p>После получения отчёта согласуйте способ выплаты с менеджером WEISAN.</p></div>
+        </article>
+        <aside class="feature">
+          <div class="photo"></div>
+          <div class="feature-body"><div class="ticks"></div><h2>Как стать участником</h2>
+          <p>Заполните анкету мастера. После одобрения вы получите промокод, реферальную ссылку и сертификат резидента.</p>
+          <a class="action" href="#workshop">К анкете мастера<i data-i="arrow"></i></a></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="messages" class="page" hidden aria-label="Сообщения">
+      <h1>Сообщения</h1>
+      <div class="paper mess">
+        <aside><label class="search"><i data-i="search"></i><input id="query" type="search" placeholder="Поиск по диалогам" aria-label="Поиск по диалогам"></label><div id="threads"></div></aside>
+        <div id="empty-chat"><i data-i="chat"></i>Выберите диалог</div>
+        <div id="chat" hidden>
+          <div class="chat-title"><button aria-label="К списку диалогов" id="back"><i data-i="arrow"></i></button><strong></strong></div>
+          <div id="history" role="log"></div>
+          <form id="compose">
+            <button type="button" id="remove-file" hidden></button>
+            <button id="paperclip" type="button" aria-label="Прикрепить эскиз"><i data-i="clip"></i></button>
+            <input type="file" id="sketch" accept="image/*,application/pdf" hidden>
+            <input id="message" aria-label="Сообщение" maxlength="1800" placeholder="Написать сообщение…">
+            <button class="action" aria-label="Отправить"><i data-i="send"></i></button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<p class="demo">Демоверсия · Данные сбрасываются при обновлении страницы.</p>
+<dialog id="modify" aria-labelledby="edit-title">
+  <form class="fields" id="details" autocomplete="off">
+    <div class="line"><h2 id="edit-title">Личные данные</h2><button type="button" data-close aria-label="Закрыть"><i data-i="x"></i></button></div>
+    <label>Имя<input required name="realname" maxlength="45" pattern=".*\S.*"></label>
+    <label>Телефон<input required name="phone" type="tel" maxlength="22"></label>
+    <label>Электронная почта<input required name="email" type="email" maxlength="120"></label>
+    <label>Населённый пункт<input readonly value="Казань, Татарстан"></label>
+    <div class="line"><button type="button" data-close>Отмена</button><button class="action">Сохранить</button></div>
+  </form>
+</dialog>
+<dialog id="document" aria-labelledby="doc-title"><div class="line"><h2 id="doc-title"></h2><button type="button" data-close aria-label="Закрыть"><i data-i="x"></i></button></div><div id="terms-body"></div><button class="action" data-close>Вернуться к анкете</button></dialog>
+<template id="publication" data-title="Правила размещения на Карте покупателей WEISAN">
+  <p>Карта покупателей — это открытый сервис для владельцев станков WEISAN. Разместив свою анкету, вы помогаете другим мастерам увидеть реальный опыт работы со станком и принять решение о покупке.</p>
+ <section>
+  <h3>Что можно размещать</h3>
+  <ul>
+<li>Информация о себе и вашем станке WEISAN</li>
+<li>Фото станка и примеров работ</li>
+<li>Контактные данные для связи с другими пользователями</li>
+<li>Предложение принять заказы на обработку или изготовление деталей</li>
+</ul>
+ </section>
+ <section>
+  <h3>Что запрещено</h3>
+  <ul>
+<li>Публиковать заведомо ложную информацию</li>
+<li>Размещать чужие фото или фото без права использования</li>
+<li>Использовать анкету для рекламы товаров и услуг, не связанных со станком WEISAN</li>
+<li>Публиковать оскорбительный или неприемлемый контент</li>
+</ul>
+ </section>
+ <section>
+  <h3>Ранжирование анкет</h3>
+  <p>Анкеты с более полной информацией показываются выше в списке и привлекают больше внимания. Чем подробнее заполнен ваш профиль — тем выше он появляется перед другими пользователями.</p>
+  <p>На позицию влияет:</p>
+  <ul>
+<li>Наличие фото со станком</li>
+<li>Заполненное текстовое описание о себе</li>
+<li>Дополнительные фото работ или мастерской</li>
+<li>Указанные способы связи</li>
+<li>Отметка о готовности принимать заказы</li>
+</ul>
+  <p class="wr-tip">Совет: заполните анкету максимально подробно — это бесплатно и помогает другим мастерам найти именно вас.</p>
+ </section>
+ <section>
+  <h3>Модерация</h3>
+  <p>Все анкеты проходят проверку перед публикацией. Мы оставляем за собой право отказать в размещении или удалить анкету, нарушающую правила.</p>
+ </section>
+</template>
+<template id="terms" data-title="Правила использования сервиса «Карта покупателей WEISAN»">
+ <section>
+  <h3>1. Общие положения</h3>
+  <p>1.1. Настоящие Правила регулируют порядок использования сервиса «Карта покупателей WEISAN» (далее — Карта), размещённого на сайте https://weisan.ru/.</p>
+  <p>1.2. Оператором сервиса выступает ИП Садовников Сергей Сергеевич (далее — Оператор), действующий под брендом WEISAN.</p>
+  <p>1.3. Сервис носит исключительно информационный характер и создан для добровольного обмена опытом между действующими владельцами оборудования (далее — Резиденты) и потенциальными покупателями (далее — Гости).</p>
+  <p>1.4. Использование сервиса (как в качестве Резидента, так и в качестве Гостя) допускается только лицами, достигшими 18 лет.</p>
+ </section>
+ <section>
+  <h3>2. Условия для Резидентов (Владельцев оборудования)</h3>
+  <p>2.1. Регистрация на Карте в качестве Резидента осуществляется добровольно.</p>
+  <p>2.2. Оставляя заявку на размещение на Карте, Резидент даёт безотзывное согласие на публичное размещение следующей информации: имя, предоставленная фотография, номер телефона (и/или иные указанные контактные данные), город и адрес (если указан полный адрес), а также модель используемого оборудования. Данная информация станет доступна зарегистрированным Гостям Карты.</p>
+  <p>2.3. Резидент не является сотрудником, агентом или подрядчиком Оператора. Участие в проекте не порождает трудовых отношений.</p>
+  <p>2.4. Резидент вправе в любой момент по своему усмотрению отказать любому Гостю в проведении демонстрации оборудования без объяснения причин.</p>
+  <p>2.5. Оператор оставляет за собой право по своему усмотрению модерировать анкеты и удалять метку Резидента с Карты без предварительного уведомления.</p>
+ </section>
+ <section>
+  <h3>3. Условия для Гостей (Потенциальных покупателей)</h3>
+  <p>3.1. Доступ к контактным данным Резидентов предоставляется только после прохождения Гостем процедуры регистрации на сайте.</p>
+  <p>3.2. Регистрируясь в сервисе для получения контактов, Гость даёт своё согласие на хранение и обработку предоставленных персональных данных в соответствии с ФЗ-152 «О персональных данных».</p>
+  <p>3.3. Согласие на рассылку: Оставляя свои данные, Гость даёт прямое согласие на получение от Оператора информационных, сервисных и рекламных рассылок (посредством e-mail, SMS, мессенджеров Telegram и телефонных звонков) о новостях, акциях и продуктах бренда WEISAN. Гость вправе в любой момент отказаться от рассылки, перейдя по ссылке в письме или обратившись к Оператору.</p>
+  <p>3.4. Гость обязуется использовать контакты Резидентов исключительно для согласования просмотра оборудования WEISAN. Запрещается использование данных для спама, предложений иных услуг или передачи третьим лицам.</p>
+ </section>
+ <section>
+  <h3>4. Ограничение ответственности (Отказ от гарантий)</h3>
+  <p>4.1. Карта является исключительно информационным интерфейсом. Оператор не является стороной договорённостей между Резидентом и Гостем.</p>
+  <p>4.2. Оператор не гарантирует, что выбранный Резидент выйдет на связь, согласится на встречу и проведёт демонстрацию оборудования. Проведение встречи зависит исключительно от личного желания и возможностей Резидента.</p>
+  <p>4.3. Оператор не несёт ответственность за качество проведённой демонстрации, достоверность информации, озвученной Резидентом, и состояние демонстрируемого оборудования.</p>
+  <p>4.4. Безопасность и риски: Оператор не несёт ответственность за любые возможные последствия, убытки, ущерб здоровью или имуществу (как прямые, так и косвенные), которые могут возникнуть в процессе договорённостей, поездки или непосредственно во время очной встречи Резидента и Гостя.</p>
+  <p>4.5. Стороны (Резидент и Гость) самостоятельно оценивают риски проведения очных встреч на частных и коммерческих территориях, а также обязаны самостоятельно соблюдать технику безопасности при нахождении рядом с работающим оборудованием.</p>
+ </section>
+ <section>
+  <h3>5. Заключительные положения</h3>
+  <p>5.1. Использование Карты любым из способов означает полное и безоговорочное согласие пользователя с настоящими Правилами.</p>
+  <p>5.2. Оператор вправе вносить изменения в настоящие Правила. Новая редакция вступает в силу с момента её публикации на сайте.</p>
+  <div class="req">
+<strong>Реквизиты Оператора:</strong><br/>
+        ИП Садовников Сергей Сергеевич (Бренд WEISAN)<br/>
+        ИНН: 380470136658 · ОГРНИП: 320385000005927<br/>
+        Юридический адрес: 671160, Республика Бурятия, г. Гусиноозёрск, микрорайон 6, д. 15а, кв. 39
+      </div>
+ </section>
+</template>
+</body>
+</html>

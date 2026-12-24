@@ -1,4 +1,5 @@
-/* Карта мастеров · общие цвета, шапка и карта в graphite.css */
+/* Карта мастеров · общие цвета и карта в graphite.css */
+html{scrollbar-gutter:auto;overflow-y:scroll}
 body{
  --action:var(--blue);--action-hover:#0972b8;--action-pressed:#075f9a;
  --button:var(--blue);--button-text:white;
@@ -14,9 +15,6 @@ body[data-mode=order]{
  --order-tint:color-mix(in srgb,var(--teal) 16%,white);
 }
 .wrap{width:min(1280px,90%)}
-#account{padding:0 12px 0 22px;border-left:1px solid var(--hairline);margin-left:10px}
-#account i{color:var(--cool)}
-.top{z-index:20}
 .mobile-search{display:none}
 .discovery{background:linear-gradient(108deg,#f6f9fc,#eaf2fa);border-bottom:1px solid var(--rule)}
 .intro{grid-template-columns:52% 43%;gap:5%;padding:clamp(24px,2.4vw,40px) 0}
@@ -203,7 +201,10 @@ footer a{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-html:has(.panel[open]){overflow:hidden}
+html:has(.panel[open],.wm-fullscreen[open]){
+ overflow:hidden;
+ padding-inline-end:var(--map-scrollbar,0px);
+}
 .panel{padding:0;border:0;border-radius:20px;max-width:calc(100vw - 28px);width:510px;max-height:90dvh;overscroll-behavior:contain;color:var(--ink);box-shadow:0 12px 80px #06141f42;--pad:30px}
 .panel[open]{animation:appear .24s var(--ease)}
 .panel::backdrop{background:#051322b8;backdrop-filter:blur(5px)}
@@ -289,7 +290,6 @@ body[data-mode=order] :is(.subfilters,.bar) .text-btn:hover{color:var(--action)}
  .buttons{gap:7px}
  .uploads{grid-template-columns:1fr}.uploads label{min-height:90px;padding:6px}
  .field input,.field textarea{font-size:16px}
- #account i svg{display:block}
 }
 
 .no-results{color:white}
@@ -304,8 +304,6 @@ body[data-mode=order] :is(.subfilters,.bar) .text-btn:hover{color:var(--action)}
 @media(max-width:760px){
  html{scroll-padding-top:72px;scroll-padding-bottom:78px}
  .wrap{width:calc(100% - 32px)}
- #account{padding:0 6px;margin:0;border:0;min-height:44px;min-width:40px;justify-content:center}
- #account span{display:none}
  .intro{grid-template:"modes modes" auto "title photo" auto "desc desc" auto "actions actions" auto / minmax(0,1fr) 32%;gap:13px 10px;padding:15px 0}
  .intro-copy{display:contents}
  .modes{grid-area:modes;max-width:none;margin:0;padding:3px;gap:2px}
@@ -393,15 +391,8 @@ body[data-mode=order] :is(.subfilters,.bar) .text-btn:hover{color:var(--action)}
  .profile>.contacts{padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom))}
  .profile .close{width:42px;height:42px}
 }
-@media(max-width:480px){
- .ws-head .ws-nav a{padding:0 7px;font-size:11px}
- .ws-head .brand,.ws-head .brand img{width:76px}
- .ws-nav a svg{display:none}
-}
 @media(max-width:374px){
  .wrap{width:calc(100% - 24px)}
- .ws-head .brand,.ws-head .brand img{width:65px}
- .ws-head .ws-nav a{padding:0 5px}
  .modes i,.subfilters .text-btn i,.bar .text-btn i{display:none}
  .toggle,.subfilters .text-btn{font-size:11px}
  .filters label span{font-size:9px}

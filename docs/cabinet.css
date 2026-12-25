@@ -269,6 +269,15 @@ legend{margin-bottom:10px;padding:0}
 .popup.full-preview{width:min(1040px,96vw)}
 .document h3,.document p,.document li{margin-bottom:14px}
 .cert{margin-bottom:20px;border-radius:10px}
+.unsaved{width:min(440px,calc(100vw - 32px))}
+.unsaved .modal-head{padding:18px 22px 0;border:none;gap:12px}
+.unsaved .modal-head h2{font-size:21px;text-wrap:balance}
+.unsaved .dialog-body{padding:12px 22px 15px}
+.unsaved p{font-size:15px;line-height:1.55;text-wrap:pretty;outline:none}
+.exit-choices{display:grid;gap:10px;margin-top:22px}
+.exit-choices .secondary{color:var(--ink);border:1px solid #c8d6e5}
+.exit-choices .secondary:hover{border-color:currentColor}
+.exit-choices .text-link{border-radius:10px;justify-self:center;min-width:50%;outline-offset:0}
 .scenarios{width:min(660px,94vw)}
 .scenarios h3{margin:18px 0 10px}
 .scenarios .secondary{margin-top:12px}

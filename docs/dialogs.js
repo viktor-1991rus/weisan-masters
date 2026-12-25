@@ -137,8 +137,13 @@ function ownerWindow(view){
  d.innerHTML=`<iframe title="Мастерская WEISAN" src="./cabinet.html?embed=${view}#workshop"></iframe>`;
  document.body.append(d);
  d.showModal();
+ if(view==='workshop')d.oncancel=e=>{
+  const frame=d.firstChild.contentWindow;
+  if(!frame.document.querySelector('.editor'))return;
+  e.preventDefault();frame.postMessage('cancel-workshop',location.origin);
+ };
  function finish(e){
-  if(e.source===d.firstChild.contentWindow&&e.data==='close-workshop')d.close();
+  if(e.origin===location.origin&&e.source===d.firstChild.contentWindow&&e.data==='close-workshop')d.close();
  }
  window.addEventListener('message',finish);
  d.onclose=()=>{

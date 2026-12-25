@@ -20,7 +20,7 @@ function simulateEarnings(key){
  }));
  state.transfers=paid?[{date:8,amount:4000},{date:16,amount:4000}]:[];
 }
-function history(){
+function rewardHistory(){
  const events=[...state.sales,...state.transfers].sort((a,b)=>b.date-a.date);
  return `<section class="box history"><h2>История начислений и выплат</h2>${events.length?events.map(e=>`<div><div>${e.buyer?'Покупка станка WEISAN':'Перевод вознаграждения'}<small>${e.date} декабря 2026</small></div><b>${money(e.amount)}</b><span class="${e.status||'paid'}">${statusNames[e.status]||'Выплачено'}</span></div>`).join(''):'<p>Отправьте ссылку знакомому, который выбирает станок</p>'}</section>`;
 }
@@ -58,7 +58,7 @@ function rewards(){
  ${!buyers?'<p>Здесь появятся покупки тех, кто воспользовался вашим промокодом или перешёл по вашей ссылке</p>':''}
  <div class="amounts">${['Переходы','Заявки','Продажи'].map((l,i)=>`<div><small>${l}</small><strong>${sales.length>1?[86,12,sales.length][i]:sales.length?[9,2,1][i]:0}</strong></div>`).join('')}</div></section>
  ${paid?`<section class="box"><h2>Вы уже получили</h2><strong>${money(paid)} · ${transfers.length} ${transfers.length===1?'выплата':'выплаты'}</strong></section>`:''}
- ${history()}${resources()}`;
+ ${rewardHistory()}${resources()}`;
  stage.innerHTML=`<div class="rewards stack">${heading}${['off','invite'].includes(earnings)?intro:results}${terms}</div>`;
 }
 actions.join=()=>popup('Участвовать в программе?',`<div class="stack"><p>Подтвердите участие, чтобы получить персональную ссылку, промокод и QR-код.</p>${btn('Подтвердить участие','confirm','primary')}</div>`);

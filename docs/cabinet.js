@@ -108,15 +108,18 @@ function demo(){
   if(!b)return;
   const {scenario,reward,chatset}=b.dataset;
   if(!scenario&&!reward&&!chatset)return;
-  let dest=current==='workshop'?'workshop':'account';
-  if(scenario)setScenario(scenario);
-  if(reward){simulateEarnings(reward);dest='referral'}
-  if(chatset){
-   if(chatset==='empty'){if(state.chats.length)state.previous=state.chats;state.chats=[]}
-   else state.chats=state.previous||Owner.conversations();
-   dest='messages';
-  }
-  Owner.save();d.close();go(dest);
+  d.close();
+  requestWorkshopExit(()=>{
+    let dest=current==='workshop'?'workshop':'account';
+    if(scenario)setScenario(scenario);
+    if(reward){simulateEarnings(reward);dest='referral'}
+    if(chatset){
+     if(chatset==='empty'){if(state.chats.length)state.previous=state.chats;state.chats=[]}
+     else state.chats=state.previous||Owner.conversations();
+     dest='messages';
+    }
+    Owner.save();go(dest);
+  });
  };
 }
 function setScenario(key){
@@ -239,9 +242,6 @@ function edit(){
    state.pending={...(state.review&&state.pending||state.live),country:w.country,region:w.region,city:w.city,point:w.point};
    if(state.review!=='fix')state.review='checking';
   }
-  if(draft&&moved(w,state.draft)){
-   for(const k of [...Object.keys(names),'point'])draft[k]=w[k];
-  }
   Object.assign(state,{draft:w,name:values.get('person').trim(),phone:values.get('phone'),email:values.get('email')});
   if(Owner.save()){d.close();settings();toast('Данные сохранены')}
  };
@@ -282,7 +282,7 @@ const actions={
  show:()=>{state.status='published';Owner.save();render()},
  fix:()=>{if(current==='workshop')return jump('portrait');focusProblem=true;go('workshop')},
  more:()=>popup('Ещё',`<nav class="extras">${navigation(menu.slice(4))}${btn('Демо-сценарии','demo','text-link','SlidersHorizontal')}</nav>`),
- back:()=>embed?window.parent.postMessage('close-workshop',location.origin):go('account')
+ back:()=>requestWorkshopExit(()=>embed?window.parent.postMessage('close-workshop',location.origin):go('account'))
 };
 document.addEventListener('click',e=>{
  const target=e.target.closest('button[data-action],a');
@@ -293,6 +293,13 @@ document.addEventListener('click',e=>{
   return;
  }
  if(target.tagName==='A'){
+  if(workshopChanged()&&target.hash!=='#workshop'&&!target.target&&!target.hasAttribute('download')&&
+     !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){
+   e.preventDefault();
+   target.closest('dialog')?.close();
+   requestWorkshopExit(()=>location.assign(target.href));
+   return;
+  }
   if(target.closest('dialog')&&target.hash)target.closest('dialog').close();
   if(target.hash==='#messages'&&current==='messages'&&document.body.classList.contains('talking'))render();
   else if(target.closest('#dock')&&target.hash==='#'+current){
@@ -305,7 +312,35 @@ document.addEventListener('click',e=>{
  if(act==='demo')target.closest('dialog')?.close();
  actions[act]?.(target);
 });
-window.addEventListener('hashchange',render);
+// Номер записи позволяет вернуться к анкете после отмены «Назад» или «Вперёд».
+let step=history.state?.cabinetStep??0;
+history.replaceState({...history.state,cabinetStep:step},'');
+history.scrollRestoration='manual';
+window.addEventListener('hashchange',()=>{
+ const next=history.state?.cabinetStep??step+1;
+ history.replaceState({...history.state,cabinetStep:next},'');
+ if(current==='workshop'&&location.hash==='#workshop'&&$('.editor')){
+  step=next;
+  $('.unsaved[open]')?.close('returned');
+  return;
+ }
+ requestWorkshopExit(()=>{step=history.state.cabinetStep;render()},{
+  stay:()=>{
+   const offset=step-history.state.cabinetStep;
+   if(offset)history.go(offset);
+  }
+ });
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#signOut')||!workshopChanged())return;
+ e.preventDefault();e.stopPropagation();
+ requestWorkshopExit(Owner.logout,{logout:true});
+},true);
+if(embed==='workshop')window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==window.parent||e.data!=='cancel-workshop')return;
+ const modal=$$('dialog[open]').at(-1);
+ if(modal)modal.close();else actions.back();
+});
 matchMedia('(max-width:760px)').addEventListener('change',e=>{
  if(current==='messages'&&!e.matches&&thread===-1)messages();
 });

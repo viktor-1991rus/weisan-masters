@@ -113,8 +113,7 @@ function chips(w){
  ${k==='works'?'':`<div id="${k}Other" ${w[k].includes('Другое')?'':'hidden'}>${field(k==='parts'?'Другие детали':'Другие материалы',k+'Other',w[k+'Other'],'text','maxlength="140"')}</div>`}</fieldset>`).join('');
 }
 function workshop(){
- // При переходе между вкладками оставляем незавершённые правки в памяти.
- draft??=structuredClone(state.draft);
+ draft=structuredClone(state.draft);
  const w=draft;
  stage.innerHTML=`<div class="work-head">${btn('Назад','back','text-link','ArrowLeft')}<h1>Моя мастерская</h1>${statusChips()}</div>
  <div class="work-layout">
@@ -166,6 +165,7 @@ function workshop(){
  if(focusProblem){focusProblem=false;requestAnimationFrame(()=>jump('portrait'))}
 }
 function updateWorkshop(){
+ syncUnload();
  $('#readiness').innerHTML=checklist(draft);
  $('#cardPreview').innerHTML=Owner.publicCard(draft,true);
  $('#counter').textContent=draft.description.length+' / 800';
@@ -269,7 +269,7 @@ function photoRows(){
     const target=draft;
     if(i+files.length>max){toast('Можно добавить не более пяти фото');e.target.value='';return}
     const controls=$$('.editor-buttons button');
-    controls.forEach(b=>b.disabled=true);row.inert=true;
+    controls.forEach(b=>b.disabled=true);row.inert=true;syncUnload();
     try{
      const pics=[];
      for(const file of files)pics.push(await imageData(file));
@@ -277,7 +277,13 @@ function photoRows(){
      if(single)draft.portrait=pics[0];else draft.photos.splice(i,pics.length,...pics);
      photoRows();updateWorkshop();
     }catch(err){toast(err.name==='Error'?err.message:'Не удалось открыть изображение');e.target.value=''}
-    finally{controls.forEach(b=>b.disabled=false);row.inert=false}
+    finally{
+     row.inert=false;
+     if(draft===target&&controls[0].isConnected){
+      controls.forEach(b=>b.disabled=!!$('.uploads[inert]'));
+      syncUnload();
+     }
+    }
    };
   });
  }
@@ -286,11 +292,74 @@ for(const id of ['publication','terms'])actions[id]=()=>{
  const template=$('#'+id);
  popup(template.dataset.title,template.innerHTML,'document');
 };
-actions.saveDraft=b=>busy(b,()=>{
+// Фотографии уже представлены строками. Сравниваем их без копирования в JSON при каждом вводе.
+function workshopChanged(){
+ if(current!=='workshop'||!draft)return false;
+ const saved=state.draft;
+ if($('.uploads[inert]')||moved(draft,saved))return true;
+ return [...Object.keys(dataFields),'materialsOther','partsOther'].some(key=>{
+  const a=draft[key],b=saved[key];
+  if(Array.isArray(a))return a.length!==b.length||a.some((item,i)=>item!==b[i]);
+  return (a??'')!==(b??'');
+ });
+}
+function warnOnUnload(event){
+ if(!workshopChanged())return;
+ event.preventDefault();
+ event.returnValue=true;
+}
+function syncUnload(){
+ if(workshopChanged())window.addEventListener('beforeunload',warnOnUnload);
+ else window.removeEventListener('beforeunload',warnOnUnload);
+}
+function storeWorkshop(submit=false){
+ if($('.uploads[inert]')){toast('Дождитесь загрузки фото и нажмите «Сохранить» ещё раз.');return false}
+ const previous={draft:state.draft,pending:state.pending,status:state.status,review:state.review};
  state.draft=structuredClone(draft);
- if(Owner.save())toast(checkContacts()?'Черновик сохранён. Проверьте раздел «Связь».':'Черновик сохранён');
-});
-actions.submitWorkshop=b=>{
+ if(submit){
+  state.pending=structuredClone(draft);
+  if(state.live)state.review='checking';
+  else state.status='pending';
+ }
+ if(!Owner.save()){
+  Object.assign(state,previous);
+  return false;
+ }
+ syncUnload();
+ return true;
+}
+function requestWorkshopExit(leave,{stay,logout=false}={}){
+ if(!workshopChanged()){leave();return}
+ if($('.unsaved[open]'))return;
+ const explanation=logout
+  ?'При выходе из демоверсии данные вкладки удалятся. «Сохранить» запишет черновик и оставит вас в кабинете.'
+  :'Сохранить правки в черновике перед выходом? На карте ничего не изменится.';
+ const d=popup('Несохранённые изменения',`
+  <p id="exit-note" tabindex="-1" autofocus>${explanation}</p>
+  <div class="exit-choices">
+   ${btn('Сохранить','saveExit','primary','FileCheck2')}
+   ${btn('Выйти без сохранения','discardExit','secondary')}
+   <button type="button" class="text-link" data-action="close">Остаться</button>
+  </div>`,'unsaved');
+ d.setAttribute('aria-describedby','exit-note');
+ d.addEventListener('close',()=>{if(!d.returnValue)stay?.()},{once:true});
+ d.onclick=e=>{
+  const action=e.target.closest('button')?.dataset.action;
+  if(action!=='saveExit'&&action!=='discardExit')return;
+  if(action==='saveExit'){
+   if(!storeWorkshop())return;
+   if(logout){d.close();toast('Черновик сохранён');return}
+  }
+  d.close('leave');
+  draft=null;syncUnload();
+  leave();
+ };
+}
+actions.saveDraft=()=>{
+ if(!storeWorkshop())return;
+ toast(checkContacts()?'Черновик сохранён. Проверьте раздел «Связь».':'Черновик сохранён');
+};
+actions.submitWorkshop=()=>{
  const invalidContact=checkContacts();
  if(!validLocation())return;
  if(!draft.machines.length){toast('Выберите хотя бы один станок');return jump('machines')}
@@ -305,12 +374,6 @@ actions.submitWorkshop=b=>{
   return;
  }
  for(const key of Object.keys(channels))draft[key]=draft[key].trim();
- busy(b,()=>{
-  state.draft=structuredClone(draft);
-  state.pending=structuredClone(draft);
-  if(state.live)state.review='checking';
-  else state.status='pending';
-  if(!Owner.save())return;
-  draft=null;render();toast('Мастерская отправлена на проверку в демоверсии');
- });
+ if(!storeWorkshop(true))return;
+ draft=null;render();toast('Мастерская отправлена на проверку в демоверсии');
 };

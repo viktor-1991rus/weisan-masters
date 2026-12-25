@@ -26,6 +26,7 @@ function modal(title,body,kind=''){
  return d;
 }
 function gallery(o,index=0,big=false){
+ if(o.id===9001)return ownerWindow('public');
  const shots=photos(o);
  const hasPhotos=shots.some(s=>!s.catalog);
  const d=modal(big?'Фотографии':o.name+' · '+o.city,`
@@ -98,8 +99,11 @@ function connect(o,channel){
  });
 }
 function chat(o){
- const messages=user.messages[o.id]||[];
- const d=modal('Личный кабинет · Сообщения',`${identity(o)}
+ const topic=order?'Заказ детали · '+(workField.value||workNames[o.works[0]]||'Обработка')+' работы':'Тест-драйв · '+o.machines[0];
+ const id=o.id+':'+topic;
+ let conversation=Owner.data.chats.find(c=>c.id===id);
+ const messages=conversation?.items||[];
+ const d=modal('Личный кабинет · Сообщения',`${identity(o)}<p>${esc(topic)}</p>
  <div class="thread" aria-live="polite"></div>
  <form><label class="field">Сообщение<textarea maxlength="1800" rows="3" placeholder="Напишите мастеру"></textarea></label>
  <div class="buttons"><label class="second sketch">${icon('plus',17)} Эскиз<input type="file" accept="image/*,application/pdf" hidden></label><button class="primary">Отправить</button></div>
@@ -115,122 +119,35 @@ function chat(o){
  $('form',d).onsubmit=e=>{
   e.preventDefault();
   if(!input.value.trim()&&!file.files.length)return;
-  messages.push({text:input.value.trim(),file:file.files[0]?.name});user.messages[o.id]=messages;
+  const time=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+  if(!conversation){
+   conversation={name:o.name,id,topic,items:messages,unread:0};
+   Owner.data.chats.unshift(conversation);
+  }
+  conversation.time=time;
+  messages.push({mine:true,time,text:input.value.trim(),file:file.files[0]?.name});
+  Owner.save();
   save();render();uiMotion.reveal(thread.lastElementChild);input.value='';file.value='';$('.attachment',d).textContent='';
  };
 }
-const rewardText='Кэшбэк 1% от суммы покупки, но не меньше 2 000 ₽, — за каждый тест-драйв, после которого гость купил станок WEISAN. Во время встречи попросите его назвать менеджеру WEISAN вашу фамилию — так мы узнаем, что он пришёл от вас.';
-const sent='Когда мы одобрим анкету, ваша мастерская появится на карте.';
-function cabinet(){
- const ids=Object.keys(user.messages).filter(id=>getOwner(id));
- const app=user.application;
- const d=modal('Личный кабинет',`<div class="bar"><h3>${esc(user.name)}</h3><button class="text-btn" data-logout>Выйти</button></div>
- <h3>Моя мастерская</h3>
- ${app?`<div class="notice"><b class="success-label">Анкета отправлена на проверку</b><p>${esc(app.city)} · ${app.machines.join(' · ')}</p><p>${sent}</p></div>
- <aside class="cash"><h3>Вознаграждение за тест-драйв</h3><p>${rewardText}</p></aside>`:'<p>Расскажите о своих станках и добавьте фотографии работ.</p>'}
- <button class="second" data-edit>${app?'Изменить анкету':'Заполнить анкету'}</button>
- <h3>Сообщения</h3>${ids.length?ids.map(id=>`<button data-thread="${id}" class="who">${identity(getOwner(id))}${icon('right')}</button>`).join(''):'<p>Пока нет переписки с мастерами.</p>'}
- <p class="note">Демонстрационный кабинет. При выходе данные этой сессии будут очищены.</p>`,'cabinet');
- $('[data-edit]',d).onclick=()=>{d.close();application()};
- $$('[data-thread]',d).forEach(b=>b.onclick=()=>{d.close();chat(getOwner(b.dataset.thread))});
- $('[data-logout]',d).onclick=()=>{
-  const confirm=modal('Выйти из демоаккаунта?',`<p>Анкета и сообщения этой сессии будут удалены.</p><div class="buttons"><button class="second">Отмена</button><button class="primary">Выйти</button></div>`);
-  $('.second',confirm).onclick=()=>confirm.close();
-  $('.primary',confirm).onclick=()=>{confirm.close();d.close();user=null;userPhotos=[];save()};
+function cabinet(){location.href='./cabinet.html'}
+function ownerWindow(view){
+ const d=document.createElement('dialog');
+ d.className='owner-frame';
+ d.innerHTML=`<iframe title="Мастерская WEISAN" src="./cabinet.html?embed=${view}#workshop"></iframe>`;
+ document.body.append(d);
+ d.showModal();
+ function finish(e){
+  if(e.source===d.firstChild.contentWindow&&e.data==='close-workshop')d.close();
+ }
+ window.addEventListener('message',finish);
+ d.onclose=()=>{
+  window.removeEventListener('message',finish);
+  d.remove();Owner.restore();syncWorkshop();refresh();window.dispatchEvent(new Event('owner-change'));
  };
 }
-const cash=`<aside class="cash"><h3>Кэшбэк 1% за тест-драйв с покупкой</h3>
-<p>Гость посмотрел станок у вас и купил WEISAN — вы получаете 1% от суммы его покупки, но не меньше 2 000 ₽.</p>
-<details><summary>Как получить кэшбэк</summary>
-<ol><li><b>Проведите тест-драйв</b>К вам приезжает человек, который выбирает станок. Покажите, как вы на нём работаете.</li>
-<li><b>Попросите назвать фамилию</b>Скажите гостю: «При покупке назовите менеджеру WEISAN мою фамилию».</li>
-<li><b>Получите кэшбэк</b>1% от суммы покупки гостя, но не меньше 2 000 ₽. Условие — в покупке есть станок WEISAN.</li></ol>
-<p>Просите об этом во время тест-драйва, а не заранее в переписке.</p></details></aside>`;
-let userPhotos=[];
-function application(){
- const app=user.application||{machines:[],works:[]};
- const steps=['Мастерская','Услуги','Фотографии','Связь'];
- const choice=(name,value,checked)=>`<label class="choice"><input type="checkbox" name="${name}" value="${value}" ${checked?'checked':''}>${value}</label>`;
- const d=modal('Анкета мастера',`<form id="ownerForm">
-  <div class="progress"></div><h3 class="step-title"></h3>
-  <fieldset>
-   <label class="field">Населённый пункт<input id="ownerCity" aria-label="Населённый пункт" name="city" ${user.city?'readonly':''} required maxlength="60" placeholder="Например, Казань" value="${esc(app.city||user.city||'')}"><small>Укажите город мастерской. Точный адрес не нужен.</small></label>
-   <h3>Станки</h3><p>Отметьте все станки WEISAN, на которых работаете. Можно несколько.</p>
-   ${groups.map((g,i)=>`<div class="model-group"><b>${types[i]}</b><div class="choices">${g.flatMap(k=>models[k]).map(m=>choice('machines',m,app.machines.includes(m))).join('')}</div></div>`).join('')}
-   <label class="field">Что делаете на станке<textarea name="story" rows="2" maxlength="2000" placeholder="Например: «Точу втулки из бронзы и валы из стали».">${esc(app.story||'')}</textarea></label>
-  </fieldset>
-  <fieldset hidden>
-   <label class="option"><input type="checkbox" name="orders" ${app.works.length?'checked':''}><span><b>Беру заказы</b>Отметьте, если готовы делать детали на заказ, и выберите виды работ. Вас найдут в режиме «Заказать деталь».</span></label>
-   <div class="choices" id="services">${workNames.map(w=>choice('works',w,app.works.includes(w))).join('')}</div>
-   <label class="option"><input type="checkbox" name="ready" ${app.ready?'checked':''}><span><b>Готов провести тест-драйв</b>За каждую покупку станка после вашего тест-драйва — 1% от суммы, минимум 2 000 ₽.</span></label>
-   ${cash}
-  </fieldset>
-  <fieldset hidden>
-   <p>Добавьте три фото: вы у станка, ваша мастерская, готовые детали крупным планом. По ним человек решает, ехать ли к вам на тест-драйв и доверить ли вам заказ.</p>
-   <div class="uploads">${['Вы у станка','Мастерская','Готовые детали'].map((t,i)=>`<div><label>${icon('photos',29)}<img hidden alt="${t}"><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="${t}"><span>${t}</span></label><button type="button" class="text-btn" hidden>Удалить</button></div>`).join('')}</div>
-   <small>JPG, PNG или WebP до 10 МБ. Этот шаг можно пропустить. Предпросмотр фото доступен до обновления страницы.</small>
-  </fieldset>
-  <fieldset hidden>
-   <p>Укажите Telegram или ВКонтакте — покупатели смогут написать вам туда. Телефон на карте не показываем.</p>
-   <label class="field">Telegram<input name="tg" placeholder="@username" maxlength="160" value="${esc(app.tg||'')}"></label>
-   <label class="field">ВКонтакте<input name="vk" placeholder="vk.com/username" maxlength="160" value="${esc(app.vk||'')}"></label>
-   <p class="notice">Вам всегда можно написать на сайте. Мессенджеры указывать необязательно.</p>
-   <button class="text-btn" type="button" data-rules>Правила публикации ${icon('arrowOut',16)}</button>
-   <p class="note">Демонстрационный режим. Анкета останется в этой вкладке и не поступит на сервер WEISAN.</p>
-  </fieldset>
-  <p role="alert"></p>
-  <div class="buttons"><button type="button" class="second">Назад</button><button class="primary" type="submit"></button></div>
- </form>`,'application');
- let current=0;
- const form=$('form',d),err=$('[role=alert]',form),files=userPhotos.slice();
- if(!user.city)pickers.suggest(form.elements.city);
- const sync=()=>$('#services',form).hidden=!form.elements.orders.checked;
- sync();form.elements.orders.onchange=()=>uiMotion.resize(d,sync);
- $('[data-rules]',form).onclick=rules;
- $$('.uploads>div',form).forEach((box,i)=>{
-  const input=$('input',box),img=$('img',box),remove=$('button',box);
-  function paint(){
-   img.hidden=remove.hidden=!files[i];
-   if(files[i])img.src=files[i];
-  }
-  input.onchange=()=>{
-   const f=input.files[0];if(!f)return;
-   if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10485760){err.textContent='Выберите изображение JPG, PNG или WebP до 10 МБ.';input.value='';return}
-   files[i]=URL.createObjectURL(f);err.textContent='';paint();
-  };
-  remove.onclick=()=>{files[i]=null;input.value='';paint()};paint();
- });
- function paintStep(n){
-  current=n;err.textContent='';
-  $('.progress',form).innerHTML=steps.map((t,i)=>`<i class="${i<=n?'done':''}"></i>`).join('');
-  $('.step-title',form).textContent=`${n+1} из 4 · ${steps[n]}`;
-  $$('fieldset',form).forEach((field,i)=>{field.hidden=field.disabled=n!==i});
-  $('.second',form).hidden=!n;
-  $('.primary',form).textContent=n===3?'Отправить анкету':'Продолжить';
-  d.scrollTop=0;
- }
- function step(n){
-  uiMotion.resize(d,()=>paintStep(n));
-  uiMotion.reveal($('.step-title',form));
-  uiMotion.reveal($('.buttons',form));
- }
- $('.second',form).onclick=()=>step(current-1);
- paintStep(0);
- form.onsubmit=e=>{
-  e.preventDefault();
-  const values=name=>$$(`[name="${name}"]:checked`,form).map(c=>c.value);
-  const machines=values('machines'),works=form.elements.orders.checked?values('works'):[];
-  const value=name=>form.elements[name].value.trim();
-  if(!current&&(!value('city')||!machines.length)){err.textContent='Укажите город и выберите хотя бы один станок.';return}
-  if(current===1&&form.elements.orders.checked&&!works.length){err.textContent='Выберите хотя бы один вид работ.';return}
-  if(current<3)return step(current+1);
-  userPhotos=files;
-  user.application={machines,works,ready:form.elements.ready.checked,city:value('city'),story:value('story'),tg:value('tg'),vk:value('vk')};
-  save();d.close();
-  const ok=modal('Анкета отправлена на проверку',`<p>${sent}</p><p class="notice">Это демонстрация. Реальная заявка не отправлена.</p><button class="primary">Личный кабинет</button>`,'success');
-  $('.primary',ok).onclick=()=>{ok.close();cabinet()};
- };
-}
+function application(){ownerWindow('workshop')}
+if(new URLSearchParams(location.search).get('workshop')==='mine'&&getOwner(9001))ownerWindow('public');
 function showDocument(id,back){
  const template=document.getElementById(id);
  const d=modal(template.dataset.title,template.innerHTML,'document-panel '+id);

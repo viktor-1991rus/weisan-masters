@@ -22,7 +22,7 @@
   header.innerHTML = `
     <div class="site-inner">
       <a class="brand" href="./" aria-label="WEISAN — Карта мастеров">
-        <img src="./cabinet-logo.svg?v=2" width="276" height="97" alt="WEISAN">
+        <img src="./media/weisan-white.png" width="276" height="97" alt="WEISAN">
       </a>
       <nav class="site-nav" aria-label="Основное меню">
         <a href="${page === 'map' ? '#search' : './'}" ${current('map')} aria-label="Карта мастеров">
@@ -43,4 +43,39 @@
            aria-label="Демо ЛК без регистрации" title="Открыть личный кабинет без регистрации">Демо ЛК</a>
       </nav>
     </div>`;
+
+  const embedded=window.self!==window.top && new URLSearchParams(location.search).has('embed');
+  if(embedded){header.hidden=true;return}
+  if(page==='cabinet'&&!Owner.active())Owner.login();
+  const nav=header.querySelector('nav');
+  const account=document.createElement('div');
+  account.className='owner-menu';
+  nav.append(account);
+  function refreshOwner(){
+    header.classList.toggle('signed-in',Owner.active());
+    if(!Owner.active()){account.replaceChildren();return}
+    const prefix=page==='cabinet'?'':'./cabinet.html';
+    const unread=Owner.unread();
+    account.innerHTML=`<a class="inbox" href="${prefix}#messages" aria-label="Сообщения, новых ${unread}">
+      <svg viewBox="0 0 24 24"><path d="M3 20V5Q3 3 5 3H19Q21 3 21 5V15Q21 17 19 17H8L3 21ZM8 8H16M8 12H13"/></svg>
+      ${unread?`<b>${unread}</b>`:''}</a>
+      <button type="button" aria-expanded="false" aria-label="Меню профиля"><b>${Owner.esc(Owner.initials(Owner.data.name))}</b><span>${Owner.esc(Owner.fullName())}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="profile-links" hidden>
+      <a href="${prefix}#account">Главная кабинета</a><a href="${prefix}#workshop">Моя мастерская</a>
+      <a href="${prefix}#referral">Заработок на рекомендациях</a><a href="${prefix}#settings">Настройки</a>
+      <a href="./">Карта мастеров</a><a href="./v3.html">Карточка станка</a>
+      ${page==='cabinet'?'<button type="button" data-action="demo">Демо-сценарии</button>':''}
+      <button type="button" id="signOut">Выйти</button></div>`;
+    account.querySelector('#signOut').onclick=Owner.logout;
+  }
+  function toggle(open){
+    if(!account.children.length)return;
+    account.lastElementChild.hidden=!open;
+    account.querySelector('button').setAttribute('aria-expanded',String(open));
+  }
+  document.addEventListener('click',e=>toggle(account.querySelector(':scope > button')?.contains(e.target)&&account.lastElementChild.hidden));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+  window.addEventListener('owner-change',refreshOwner);
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+  refreshOwner();
 })();

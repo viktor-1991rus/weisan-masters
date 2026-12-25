@@ -29,7 +29,7 @@ function access(next,reason='contact',initial='login'){
    <div class="pair">${input('regPhone','Номер телефона','+7 900 000-00-00','tel')}${input('regEmail','E-mail','mail@example.com','email')}</div>
    <div class="pair">${select('country','Страна','Введите страну')}${select('region','Регион','Введите регион')}</div>
    <div class="pair"><div>${select('place','Населённый пункт','Город, село или деревня')}
-   <p class="form-hint">После регистрации изменить населённый пункт нельзя.</p></div>
+   <p class="form-hint">На карте показываем только населённый пункт. Вы сможете изменить его в настройках.</p></div>
     <div>${input('regPassword','Пароль','Придумайте пароль','password')}${hint}</div></div>
    <div class="accept"><input type="checkbox" id="regConsent" required aria-labelledby="consentLabel" aria-describedby="regConsentError">
     <div><span id="consentLabel"><label for="regConsent">Я принимаю </label><button class="inline-link" type="button" data-terms>условия использования карты покупателей</button><label for="regConsent"> и даю согласие на обработку данных.</label></span>
@@ -80,7 +80,8 @@ function access(next,reason='contact',initial='login'){
   show('',heading,success);
  }
  function enter(name,city,location){
-  user={name,city,location,messages:{}};
+  Owner.login(city?{name,city,location,phone:value('regPhone'),email:value('regEmail')}:null);
+  user={name:Owner.data.name,city,location,messages:{}};
   save();d.close();next();
  }
  function error(field,msg){
@@ -137,7 +138,7 @@ function access(next,reason='contact',initial='login'){
   if(form.id==='login')return enter('Мастер');
   if(form.id==='register'){
    const name=value('regName'),city=place.value;
-   const location={country:country.value,region:region.value,area:place.selectedOptions[0].dataset.area||''};
+   const location={country:country.value,region:region.value,point:place.selectedOptions[0].locationPoint,area:place.selectedOptions[0].dataset.area||''};
    message('Подтвердите почту','На сайте WEISAN подтверждение приходит по почте. В демоверсии письмо не отправляется.','Подтвердить в демоверсии',()=>enter(name,city,location));
   }else if(form.id==='recover'){
    message('Ссылка для восстановления','В демоверсии письмо не отправляется. Откройте следующий шаг здесь.','Перейти к смене пароля',()=>show('resetDemo'));

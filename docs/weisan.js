@@ -9,13 +9,7 @@ const badges = [
  {kind:'sawing',label:'Распил металла на заказ'}
 ];
 const driveBadge={kind:'drive',label:'Тест-драйв'};
-const types = ['Токарные','Фрезерные','Ленточнопильные'];
-const groups = [['210','250','280','360'],['BF13','BF20','BF28','BF32'],['GFW']];
-const models = {
-  '210':['RC210H800D MAX','WM210H400','RC210F400','RC210H600','RC210F600','RC210H400D MAX'],
-  '250':['RC250H550'], '280':['RC280H660D MAX'], '360':['WX360K1000 MAX'],
-  BF13:['BF13'], BF20:['BF20M'], BF28:['BF28ML'], BF32:['BF32ML'], GFW:['GFW5012']
-};
+const {types,groups,models}=Owner;
 const family = name => Object.keys(models).find(k=>models[k].includes(name));
 // The original WX360 catalog cover crops the stand. Use the complete view first.
 const equipmentPhoto = name => name==='WX360K1000 MAX'?'media/360.webp':
@@ -50,6 +44,15 @@ const owners = [
  avatar:workshops[city]?workshopPhoto(city):'',
  channels:['site',...(['both','tg'].includes(social)?['tg']:[]),...(['both','vk'].includes(social)?['vk']:[])]
 })).filter(owner=>owner.images.length || owner.avatar);
+function syncWorkshop(){
+ const index=owners.findIndex(o=>o.id===9001);
+ if(index>=0)owners.splice(index,1);
+ const w=Owner.data.live;
+ if(!w||Owner.data.status!=='published'||!Owner.active())return;
+ owners.unshift({id:9001,...w,name:Owner.publicName(),ready:w.drive,
+  works:w.orders?w.works.map(t=>workNames.indexOf(t)):[],avatar:w.portrait,channels:['site'],images:[]});
+}
+syncWorkshop();
 const copy = {
  drive:{
   title:'Тест-драйв WEISAN рядом с вами',
@@ -115,8 +118,8 @@ function identity(o){
  const km=Number.isFinite(o.distance)?Math.round(o.distance):null;
  const distance=km===null?'':`, <span class="distance">${km?km.toLocaleString('ru-RU'):'менее 1'} км</span>`;
  const portrait=o.avatar?`<img loading="lazy" src="${o.avatar}" alt="">`:'';
- return `<span class="identity"><span class="avatar" aria-hidden="true">${initials(o)}${portrait}</span>
-  <span><b>${o.name}</b><small>${o.city}${distance}</small></span></span>`;
+ return `<span class="identity"><span class="avatar" aria-hidden="true">${esc(initials(o))}${portrait}</span>
+  <span><b>${esc(o.name)}</b><small>${esc(o.city)}${distance}</small></span></span>`;
 }
 document.addEventListener('error',e=>{
  if(e.target.matches?.('.avatar img'))e.target.remove();
@@ -173,6 +176,7 @@ function cover(o,shots){
    `<img loading="lazy" decoding="async" src="${s.thumb||s.src}" alt="${esc(s.label)}">`).join('')}</span>`;
 }
 function card(o){
+ if(o.id===9001)return Owner.publicCard(o);
  const shots=photos(o);
  return `<article class="master">
   <button type="button" data-owner="${o.id}" class="who" aria-label="Открыть анкету — ${o.name}, ${o.city}">${identity(o)}${icon('arrowOut',20)}</button>
@@ -218,10 +222,10 @@ function searchResults(){
  const origin=cityField.selectedOptions[0].locationPoint;
  // В одном регионе могут совпадать названия города и деревни.
  const local=regional.filter(o=>o.city===city&&(
-  o.city==='Первомайское'?origin.area==='посёлок, Выборгский район':origin.area.startsWith('город')
+  o.point?o.point.area===origin.area:o.city==='Первомайское'?origin.area==='посёлок, Выборгский район':origin.area.startsWith('город')
  ));
  if(local.length)return {hits:local};
- const hits=eligible.map(o=>({...o,distance:kilometers(origin,atlas.coordinates(o.city))}))
+ const hits=eligible.map(o=>({...o,distance:kilometers(origin,o.point||atlas.coordinates(o.city))}))
   .sort((a,b)=>a.distance-b.distance);
  return {hits,origin};
 }
@@ -270,7 +274,7 @@ function refresh(){
  if(n)$('.go-list').href='#results';
  const pins=hits.map(o=>({
   ...o,
-  summary:order?o.works.map(i=>workNames[i]).join(' · '):[...new Set(o.machines.map(family))].map(s=>'Серия '+s).join(' · ')
+  summary:o.id===9001?o.machines.join(' · '):order?o.works.map(i=>workNames[i]).join(' · '):[...new Set(o.machines.map(family))].map(s=>'Серия '+s).join(' · ')
  }));
  atlas.update(pins,origin?hits[0].id:hits.find(o=>o.id===9)?.id||hits[0]?.id);
  $('#list').innerHTML=n?hits.map(o=>card(o)).join(''):`<div class="empty">${esc(empty)} <button class="text-btn" data-reset>Сбросить фильтры</button></div>`;
@@ -326,6 +330,13 @@ function route(){
  const params=new URLSearchParams(location.search);
  const mode=location.protocol==='file:'&&document.body.dataset.mode||(params.has('detal')?'order':'drive');
  if(document.body.dataset.mode!==mode)switchMode(mode);
+ if(params.get('region')==='mine'||params.get('workshop')==='mine'){
+  const w=params.has('workshop')?Owner.data.live:Owner.data.draft;
+  if(!w)return;
+  countryField.value=w.country;countryField.onchange();
+  regionField.value=w.region;regionField.onchange();
+  pickers.sync($('.filters'));refresh();
+ }
 }
 window.addEventListener('popstate',route);
 route();

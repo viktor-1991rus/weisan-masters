@@ -436,7 +436,7 @@
         grouped.get(owner.city).push(owner);
       }
       for (const [city,list] of grouped) {
-        const coords = coordinates(city);
+        const coords = list.find(o=>o.point)?.point || coordinates(city);
         if (!coords) continue;
         cities.push({city,owners:list,...coords});
       }

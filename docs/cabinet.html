@@ -7,15 +7,23 @@
   <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
   <title>Личный кабинет — WEISAN</title>
   <link rel="stylesheet" href="graphite.css">
-  <link rel="stylesheet" href="cabinet.css?v=9">
-  <script defer src="cabinet.js?v=9"></script>
-  <link rel="stylesheet" href="site-header.css?v=1">
+  <link rel="stylesheet" href="cabinet.css?v=25">
+  <link rel="stylesheet" href="picker.css">
+  <script defer src="motion.js"></script>
+  <script defer src="geo/regions.js"></script>
+  <script defer src="geo.js"></script>
+  <script defer src="picker.js"></script>
+  <script defer src="cabinet-icons.js"></script>
+  <script defer src="cabinet.js?v=25"></script>
+  <script defer src="workshop.js?v=25"></script>
+  <script defer src="rewards.js?v=25"></script>
+  <link rel="stylesheet" href="site-header.css?v=25">
 </head>
 <body>
-<header class="site-header" data-page="cabinet"><script src="site-header.js?v=1"></script></header>
+<header class="site-header" data-page="cabinet"><script src="owner.js?v=25"></script><script src="site-header.js?v=25"></script></header>
 <div class="arrival" aria-hidden="true">
   <div class="drawing">
-    <img src="cabinet-logo.svg?v=2" width="276" height="97" alt="">
+    <img src="media/weisan-white.png" width="276" height="97" alt="">
     <svg viewBox="-200 -200 400 400" stroke-width=".8" fill="none" stroke="currentColor">
       <defs>
         <g id="chuck-jaw">
@@ -53,175 +61,12 @@
     </svg>
   </div>
 </div>
-<div class="cabinet">
-  <div class="side">
-    <div class="side-inner">
-      <nav class="tabs" aria-label="Разделы кабинета">
-        <div class="tab-marker" aria-hidden="true"></div>
-        <a href="#account"><i data-i="user"></i><span>Ваш аккаунт</span><small>Аккаунт</small></a>
-        <a href="#workshop"><i data-i="machine"></i><span>Анкета мастера</span><small>Анкета</small></a>
-        <a href="#referral"><i data-i="gift"></i><span>Реферальная программа</span><small>Программа</small></a>
-        <a href="#messages"><i data-i="chat"></i><span>Сообщения</span><small>Чаты</small><b id="unread"></b></a>
-      </nav>
-
-      <div class="site-links" role="group" aria-labelledby="temp-label">
-        <span class="temp-label" id="temp-label">Временно</span>
-        <a href="index.html" class="map-link" aria-label="Карта мастеров"><i data-i="map"></i><span>Карта мастеров</span></a>
-        <a href="v3.html" class="machine-link"><i data-i="machine"></i>Карточка станка</a>
-      </div>
-      <div class="user-links">
-        <div class="person">
-          <button id="user-menu" aria-label="Меню профиля" aria-expanded="false" aria-controls="dropdown"><b id="avatar"></b><span id="shortname"></span><i data-i="down"></i></button>
-          <div id="dropdown" hidden>
-            <a href="#account">Ваш аккаунт</a><a href="#workshop">Анкета мастера</a>
-            <div class="temporary" role="group" aria-labelledby="temp-mobile">
-              <span class="temp-label" id="temp-mobile">Временно</span>
-              <a href="index.html">Карта мастеров</a><a href="v3.html">Карточка станка</a>
-            </div>
-            <button id="exit">Выйти из демо</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <main>
-    <section id="account" class="page" aria-label="Ваш аккаунт">
-      <h1>Личный кабинет</h1>
-      <div class="duo">
-        <div class="account-main">
-          <article class="workshop-cover">
-            <div class="cover-title"><h2>Анкета мастера</h2><span class="stage">Черновик</span></div>
-            <p id="guide">Завершите анкету, чтобы разместить мастерскую на карте WEISAN.</p>
-            <div class="cover-bar">
-              <div class="completion">
-                <div class="line"><span>Заполненность анкеты</span><strong class="ratio"></strong></div>
-                <progress max="100" aria-label="Заполненность анкеты"></progress>
-              </div>
-              <a class="action" href="#workshop"><span id="continue">Продолжить заполнение</span><i data-i="arrow"></i></a>
-            </div>
-          </article>
-          <article class="paper alerts">
-            <h2>Оповещения</h2>
-            <label class="setting"><span>Новые сообщения<small>Когда вам пишут на сайте</small></span><input type="checkbox" role="switch" checked></label>
-            <label class="setting"><span>Новые мастера рядом<small>Когда на карте появляется мастер из вашего города</small></span><input type="checkbox" role="switch"></label>
-          </article>
-        </div>
-        <article class="paper personal">
-          <h2>Личные данные</h2>
-          <dl class="profile-info">
-            <div><dt><i data-i="user"></i>Имя</dt><dd id="realname"></dd></div>
-            <div><dt><i data-i="phone"></i>Телефон</dt><dd id="phone"></dd></div>
-            <div><dt><i data-i="email"></i>Электронная почта</dt><dd id="email"></dd></div>
-            <div><dt><i data-i="pin"></i>Населённый пункт</dt><dd>Казань, Татарстан</dd></div>
-          </dl>
-          <p class="locked"><i data-i="lock"></i>После регистрации изменить населённый пункт нельзя.</p>
-          <button class="edit-link" id="edit" aria-label="Редактировать личные данные"><i data-i="edit"></i>Редактировать</button>
-        </article>
-      </div>
-    </section>
-
-    <section id="workshop" class="page" hidden aria-label="Анкета мастера">
-      <h1>Анкета мастера</h1>
-      <article class="paper sent" hidden>
-        <i data-i="check"></i><h2>Анкета на проверке</h2>
-        <p>После одобрения мастерская появится на карте. В демоверсии анкета остаётся в браузере.</p>
-        <button class="action" id="amend">Изменить анкету</button>
-      </article>
-      <div class="duo" id="editor">
-        <form class="stack" id="application" autocomplete="off">
-          <article class="fields">
-            <h2>Моя мастерская</h2>
-            <div class="pair">
-              <label>Населённый пункт<input value="Казань, Татарстан" readonly></label>
-              <label>Адрес<input id="address" placeholder="Улица и дом, необязательно" maxlength="160"></label>
-            </div>
-            <div><h3>Станки WEISAN</h3><p class="hint">Выберите одну или несколько моделей</p>
-              <div class="chips" id="models"></div><p class="error" id="model-error" role="alert"></p>
-            </div>
-            <div>
-              <label class="setting">Готов провести тест-драйв<input id="drive" type="checkbox" role="switch" checked></label>
-              <label class="setting">Готов принимать заказы<input id="orders" type="checkbox" role="switch" checked></label>
-              <div class="chips" id="services"></div><p class="error" id="service-error" role="alert"></p>
-            </div>
-          </article>
-          <article class="fields">
-            <div><h2>Способы связи</h2><p class="hint">Вам всегда можно написать на сайте. Мессенджеры указывать необязательно.</p></div>
-            <div class="channels"><label>MAX<input placeholder="Ссылка на профиль" maxlength="160"></label><label>Telegram<input placeholder="@username" maxlength="160"></label><label>ВКонтакте<input placeholder="vk.com/…" maxlength="160"></label></div>
-          </article>
-          <article class="fields">
-            <h2>Фотографии и описание</h2>
-            <div><h3>Ваше фото со станком</h3><p class="hint">JPEG или PNG до 10 МБ. Нажмите на фото, чтобы заменить его.</p><div id="portrait" class="gallery"></div></div>
-            <div><h3>Дополнительные фотографии</h3><p class="hint">До 5 фото работ или мастерской. JPEG или PNG до 10 МБ каждое.</p>
-            <div id="extra" class="gallery"></div></div>
-            <p class="error" role="alert" id="photo-error"></p>
-            <label>О себе<textarea id="story" rows="4" maxlength="800" placeholder="Расскажите о своём опыте">Работаю с латунью и сталью. Точу втулки и валы по чертежам, могу показать станок в работе.</textarea><small id="counter"></small></label>
-            <p class="locked"><i data-i="lock"></i>Контакты видны только пользователям, вошедшим в аккаунт.</p>
-            <div class="legal">Перед отправкой прочитайте <button type="button" class="inline" data-doc="publication">правила публикации</button>. Нажимая «Отправить анкету», вы принимаете <button type="button" class="inline" data-doc="terms">условия сервиса</button> и даёте <a class="inline" href="https://wm210.ru/privacy" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>.</div>
-            <button class="action">Отправить анкету<i data-i="arrow"></i></button>
-          </article>
-        </form>
-        <aside class="paper score">
-          <div class="line"><h2>Заполнение анкеты</h2><strong class="ratio"></strong></div>
-          <progress max="100" aria-label="Заполненность анкеты"></progress>
-          <p class="hint">Чем полнее анкета, тем выше она в списке мастеров.</p>
-          <button id="points" class="edit-link" type="button" aria-controls="criteria" aria-expanded="false">Как набрать баллы<i data-i="down"></i></button>
-          <div id="criteria"></div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="referral" class="page" hidden aria-label="Реферальная программа">
-      <h1>Реферальная программа</h1>
-      <div class="duo">
-        <article class="benefits">
-          <h2>Зарабатывайте вместе с WEISAN</h2>
-          <p>Рекомендуйте станки и получайте вознаграждение за покупки по вашей ссылке или промокоду.</p>
-          <div><i data-i="gift"></i><h3>1% от покупки, минимум 2 000 ₽</h3><p>За каждую продажу станка по вашей рекомендации.</p></div>
-          <div><i data-i="link"></i><h3>Личная ссылка и промокод</h3><p>Поделитесь ссылкой в переписке или назовите промокод покупателю.</p></div>
-          <div><i data-i="calendar"></i><h3>Отчёт первого числа каждого месяца</h3><p>Отчёт о продажах и сумме вознаграждения придёт на контакт из анкеты.</p></div>
-          <div><i data-i="card"></i><h3>Выплата по договорённости</h3><p>После получения отчёта согласуйте способ выплаты с менеджером WEISAN.</p></div>
-        </article>
-        <aside class="feature">
-          <div class="photo"></div>
-          <div class="feature-body"><div class="ticks"></div><h2>Как стать участником</h2>
-          <p>Заполните анкету мастера. После одобрения вы получите промокод, реферальную ссылку и сертификат резидента.</p>
-          <a class="action" href="#workshop">К анкете мастера<i data-i="arrow"></i></a></div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="messages" class="page" hidden aria-label="Сообщения">
-      <h1>Сообщения</h1>
-      <div class="paper mess">
-        <aside><label class="search"><i data-i="search"></i><input id="query" type="search" placeholder="Поиск по диалогам" aria-label="Поиск по диалогам"></label><div id="threads"></div></aside>
-        <div id="empty-chat"><i data-i="chat"></i>Выберите диалог</div>
-        <div id="chat" hidden>
-          <div class="chat-title"><button aria-label="К списку диалогов" id="back"><i data-i="arrow"></i></button><strong></strong></div>
-          <div id="history" role="log"></div>
-          <form id="compose">
-            <button type="button" id="remove-file" hidden></button>
-            <button id="paperclip" type="button" aria-label="Прикрепить эскиз"><i data-i="clip"></i></button>
-            <input type="file" id="sketch" accept="image/*,application/pdf" hidden>
-            <input id="message" aria-label="Сообщение" maxlength="1800" placeholder="Написать сообщение…">
-            <button class="action" aria-label="Отправить"><i data-i="send"></i></button>
-          </form>
-        </div>
-      </div>
-    </section>
-  </main>
+<div class="workspace">
+  <aside class="rail"></aside>
+  <main id="stage"></main>
 </div>
-<p class="demo">Демоверсия · Данные сбрасываются при обновлении страницы.</p>
-<dialog id="modify" aria-labelledby="edit-title">
-  <form class="fields" id="details" autocomplete="off">
-    <div class="line"><h2 id="edit-title">Личные данные</h2><button type="button" data-close aria-label="Закрыть"><i data-i="x"></i></button></div>
-    <label>Имя<input required name="realname" maxlength="45" pattern=".*\S.*"></label>
-    <label>Телефон<input required name="phone" type="tel" maxlength="22"></label>
-    <label>Электронная почта<input required name="email" type="email" maxlength="120"></label>
-    <label>Населённый пункт<input readonly value="Казань, Татарстан"></label>
-    <div class="line"><button type="button" data-close>Отмена</button><button class="action">Сохранить</button></div>
-  </form>
-</dialog>
-<dialog id="document" aria-labelledby="doc-title"><div class="line"><h2 id="doc-title"></h2><button type="button" data-close aria-label="Закрыть"><i data-i="x"></i></button></div><div id="terms-body"></div><button class="action" data-close>Вернуться к анкете</button></dialog>
+<nav id="dock" aria-label="Разделы"></nav>
+<div id="toast" role="status"></div>
 <template id="publication" data-title="Правила размещения на Карте покупателей WEISAN">
   <p>Карта покупателей — это открытый сервис для владельцев станков WEISAN. Разместив свою анкету, вы помогаете другим мастерам увидеть реальный опыт работы со станком и принять решение о покупке.</p>
  <section>

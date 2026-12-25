@@ -67,3 +67,52 @@
   .site-nav a:not(.site-login) svg { display:block }
   .site-nav a span,.site-nav .site-short { display:none }
 }
+
+.site-header{position:relative;z-index:20;background:#0e1e33}
+.site-header[hidden],.site-header.signed-in :is(.demo-link,.site-login),.owner-menu:empty,.profile-links[hidden]{display:none}
+.site-header .brand img{height:auto;object-fit:contain}
+.owner-menu{display:flex;align-items:center;gap:12px;position:relative;border-left:1px solid #ffffff30;margin-left:12px;padding-left:16px}
+.site-nav .owner-menu :is(a,button){min-height:44px;background:transparent;padding:0 6px;font:600 14px/1.35 var(--font);color:white;cursor:pointer;text-decoration:none}
+.site-nav .owner-menu :is(a,button):hover{background:#ffffff14}
+.site-nav .owner-menu .inbox{position:relative;width:44px}
+.site-nav .owner-menu svg{display:block;width:22px;height:22px}
+.site-nav .owner-menu b{display:grid;place-items:center;background:#1084d1;border-radius:50%;width:36px;height:36px;font-size:14px;color:#fff}
+.site-nav .owner-menu .inbox b{position:absolute;top:0;right:0;min-width:20px;width:auto;padding:0 4px;height:20px;font-size:14px}
+.site-nav .owner-menu button>span{max-width:145px;overflow:hidden;text-overflow:ellipsis}
+.profile-links{position:absolute;right:0;top:calc(100% + 6px);display:grid;padding:8px;border-radius:12px;background:#0e1e33;box-shadow:0 10px 24px #0e1e3330;max-height:80dvh;overflow:auto}
+.site-nav .profile-links :is(a,button){justify-content:start;padding:0 12px}
+.owner-card.master{display:flex;flex-direction:column;gap:14px;padding:20px;background:white;border-radius:16px;border:1px solid #dfe6ef;overflow-wrap:anywhere;min-width:0;color:#222937;text-align:left}
+.owner-card.master[hidden]{display:none}
+.owner-card.master .who{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:44px;color:inherit;padding:0}
+.owner-card .who>span:nth-child(2){flex:1}
+.owner-card .who>span:last-child{font-size:22px;color:#086fb1}
+.owner-card small{display:block;color:#54677c;font-size:14px}
+.owner-round{border-radius:50%;display:grid;place-items:center;overflow:hidden;width:46px;height:46px;background:#e4f3fc;color:#086fb1;font-weight:650}
+.owner-card.master .collage img{flex:1}.owner-card.master .collage img:first-child{flex:1.18}
+.owner-round img,.owner-card.master .collage img{width:100%;height:100%;object-fit:cover;min-width:0}
+.owner-card.master .collage,.blank-photo{height:126px;display:flex;overflow:hidden;border-radius:10px;gap:4px}
+.blank-photo{background:#f1f5fa;align-items:center;justify-content:center;text-align:center;color:#556b83;font-size:14px}
+.owner-card.master .info{display:grid;gap:10px;padding:0;flex:1;align-content:start}
+.owner-card.master .info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#52637a;font:500 14px/1.5 var(--font);margin:0}
+.owner-card.master .equipment{font:650 16px/1.4 var(--font);margin:0}
+.owner-tags{display:flex;flex-wrap:wrap;gap:6px}
+.owner-tags span{font-size:14px;color:#086bab;background:#e9f5ff;padding:5px 8px;border-radius:8px}
+.owner-card .open-profile{min-height:48px;color:#086bab;background:#edf7ff;border-radius:10px;font:600 14px var(--font)}
+dialog.owner-frame{position:fixed;inset:0;margin:auto;padding:0;width:min(1200px,96vw);max-width:100%;height:92dvh;max-height:100dvh;border:0;border-radius:16px;background:white;overflow:hidden}
+dialog.owner-frame::backdrop{background:#0e1e3399}
+.owner-frame iframe{width:100%;height:100%;border:0}
+body:has(.owner-frame[open]){overflow:hidden}
+@media(max-width:850px){
+ .owner-menu{margin:0;padding:0;border:0;gap:2px}
+ .site-nav .owner-menu button>span,.site-nav .owner-menu button>svg,.site-header[data-page=cabinet] .site-nav>a{display:none}
+}
+@media(max-width:680px){
+ dialog.owner-frame{width:100%;height:100dvh;border-radius:0}
+ .site-nav .owner-menu>button{padding:0 4px}
+ .site-header.signed-in .site-nav>a:not(.site-login){min-height:44px}
+}
+@media(max-width:375px){.site-header.signed-in .site-nav>a:not(.site-login){padding-inline:4px}}
+
+
+.site-header .site-nav .owner-menu a.inbox svg{display:block}
+.site-header .brand{min-height:44px}

@@ -122,7 +122,7 @@ function workshop(){
  ${state.live?toggle('Показывать мастерскую на карте','visible',state.status==='published','Анкета и переписка сохранятся. Вернуть мастерскую можно в любой момент.'):'<p>'+statusInfo[state.status][1]+'</p>'}
  ${comparison()}
  </section>
- <aside class="support"><section class="box" id="readiness"></section><div id="cardPreview"></div>${btn('Посмотреть, как видят клиенты','preview','secondary','Eye')}</aside>
+ <aside class="support"><section class="box" id="readiness"></section><div id="cardPreview"></div>${btn('Посмотреть, как видят клиенты','preview','primary','Eye')}</aside>
  <form class="editor" novalidate>
  <section class="box" id="place"><h2>Место</h2>${placeFields()}<small>На карте показываем только населённый пункт.</small><small id="moved" hidden>${addressNote}</small></section>
  <section class="box" id="machines"><h2>Станки</h2>

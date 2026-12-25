@@ -99,36 +99,74 @@ function connect(o,channel){
  });
 }
 function chat(o){
- const topic=order?'Заказ детали · '+(workField.value||workNames[o.works[0]]||'Обработка')+' работы':'Тест-драйв · '+o.machines[0];
- const id=o.id+':'+topic;
- let conversation=Owner.data.chats.find(c=>c.id===id);
- const messages=conversation?.items||[];
- const d=modal('Личный кабинет · Сообщения',`${identity(o)}<p>${esc(topic)}</p>
- <div class="thread" aria-live="polite"></div>
- <form><label class="field">Сообщение<textarea maxlength="1800" rows="3" placeholder="Напишите мастеру"></textarea></label>
- <div class="buttons"><label class="second sketch">${icon('plus',17)} Эскиз<input type="file" accept="image/*,application/pdf" hidden></label><button class="primary">Отправить</button></div>
- <small class="attachment"></small></form><p class="note">Демонстрация переписки. Сообщения и эскизы не отправляются мастеру.</p>`,'chat');
- const thread=$('.thread',d),input=$('textarea',d),file=$('input',d);
- function render(){
-  thread.innerHTML=messages.length?messages.map(m=>`<p>${esc(m.text)}${m.file?`<small>📎 ${esc(m.file)}</small>`:''}</p>`).join(''):'<small>Начните переписку с мастером</small>';
+ const model=o.machines.find(m=>seriesField.value?family(m)===seriesField.value:
+  groups[types.indexOf(typeField.value)]?.includes(family(m)))||o.machines[0];
+ const work=o.works.includes(workNames.indexOf(workField.value))?workField.value:workNames[o.works[0]];
+ const service=work&&work!=='Распил металла'?work+' работы':work;
+ const options=[
+  {kind:'drive',title:'Тест-драйв',symbol:'lathe',detail:model,
+   greeting:'Здравствуйте! Хочу узнать подробнее о станке '+model+'. '},
+  {kind:'order',title:'Заказ детали',symbol:'gear',detail:service,
+   greeting:service?'Здравствуйте! Хочу обсудить изготовление детали. ':'Здравствуйте! Принимаете ли вы заказы на изготовление деталей? '}
+ ];
+ const d=modal('<span>Личный кабинет · </span>Сообщения',`${identity(o)}
+ <fieldset class="chat-purpose"><legend>Цель обращения</legend>
+  <div>${options.map(({kind,title,symbol})=>`<label><input type="radio" name="purpose" value="${kind}">
+   <span>${icon(symbol,18)}${title}</span></label>`).join('')}</div>
+ </fieldset>
+ <div class="chat-content"></div>
+ <p class="note">Демонстрация переписки. Сообщения и эскизы не отправляются мастеру.</p>`,'chat');
+ // У каждой темы свой редактор. При переключении сохраняются текст, файл и история.
+ const editors=new Map();
+ function editor({kind,title,detail,greeting}){
+  const topic=detail?title+' · '+detail:title;
+  const id=o.id+':'+topic;
+  let conversation=Owner.data.chats.find(c=>c.id===id);
+  const messages=conversation?.items||[];
+  const section=document.createElement('section');
+  section.setAttribute('aria-label',topic);
+  const context=kind==='drive'?'Станок':'Вид работ';
+  section.innerHTML=`<p class="chat-detail">${detail?context+' · <b>'+esc(detail)+'</b>':'Уточните у мастера, принимает ли он заказы.'}</p>
+   <div class="thread" aria-live="polite"></div>
+   <form><label class="field">Сообщение<textarea maxlength="1800" rows="3" placeholder="Напишите мастеру"></textarea></label>
+   <div class="buttons"><label class="second sketch">${icon('plus',17)} Эскиз<input type="file" accept="image/*,application/pdf"></label><button class="primary">Отправить</button></div>
+   <small class="attachment"></small></form>`;
+  const thread=$('.thread',section),input=$('textarea',section),file=$('input',section),attachment=$('.attachment',section);
+  function render(){
+   thread.innerHTML=messages.map(m=>`<p>${esc(m.text)}${m.file?`<small>📎 ${esc(m.file)}</small>`:''}</p>`).join('');
+   thread.scrollTop=thread.scrollHeight;
+  }
+  render();
+  input.value=conversation?.draft??(messages.length?'':greeting);
+  file.onchange=()=>attachment.textContent=file.files[0]?.name||'';
+  $('form',section).onsubmit=e=>{
+   e.preventDefault();
+   const text=input.value.trim(),filename=file.files[0]?.name;
+   if(!text&&!filename)return;
+   const time=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+   if(!conversation)conversation={name:o.name,id,topic,items:messages,unread:0};
+   const chats=Owner.data.chats,index=chats.indexOf(conversation);
+   if(index>=0)chats.splice(index,1);
+   chats.unshift(conversation);
+   conversation.time=time;conversation.draft='';
+   messages.push({mine:true,time,text,file:filename});
+   Owner.save();
+   save();render();uiMotion.reveal(thread.lastElementChild);
+   input.value='';file.value='';attachment.textContent='';
+  };
+  return section;
+ }
+ function choose(kind){
+  if(!editors.has(kind))editors.set(kind,editor(options.find(opt=>opt.kind===kind)));
+  d.dataset.purpose=kind;
+  $('.chat-content',d).replaceChildren(editors.get(kind));
+  const thread=$('.thread',d);
   thread.scrollTop=thread.scrollHeight;
  }
- render();
- if(!messages.length)input.value=order?'Здравствуйте! Хочу обсудить изготовление детали. ':'Здравствуйте! Хочу узнать подробнее о станке '+o.machines[0]+'. ';
- file.onchange=()=>$('.attachment',d).textContent=file.files[0]?.name||'';
- $('form',d).onsubmit=e=>{
-  e.preventDefault();
-  if(!input.value.trim()&&!file.files.length)return;
-  const time=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
-  if(!conversation){
-   conversation={name:o.name,id,topic,items:messages,unread:0};
-   Owner.data.chats.unshift(conversation);
-  }
-  conversation.time=time;
-  messages.push({mine:true,time,text:input.value.trim(),file:file.files[0]?.name});
-  Owner.save();
-  save();render();uiMotion.reveal(thread.lastElementChild);input.value='';file.value='';$('.attachment',d).textContent='';
- };
+ const selected=$('[name=purpose][value="'+(order?'order':'drive')+'"]',d);
+ selected.checked=true;
+ $('.chat-purpose',d).onchange=e=>choose(e.target.value);
+ choose(selected.value);
 }
 function cabinet(){location.href='./cabinet.html'}
 function ownerWindow(view){

@@ -172,7 +172,7 @@ function home(){
  ${target.startsWith('#')||target.startsWith('.')?link(cta,target,'primary'):btn(cta+icon('ArrowRight',19),target,'primary')}</div>
  </section>
  ${state.live?'':`<div class="future">${icon('ChartNoAxesCombined',21)}Показатели появятся, когда мастерская будет на карте</div>`}
- <div class="promos"><article class="box earn"><h2>Зарабатывайте вместе с WEISAN</h2><p>От 2 000 ₽ за станок, купленный по рекомендации</p>${link('Подробнее о программе','#referral')}</article>
+ <div class="promos"><article class="box earn"><h2>Зарабатывайте вместе с WEISAN</h2><p>От 2 000 ₽ за станок по вашей рекомендации</p>${link('О программе','#referral')}</article>
  <article class="box meet"><h2>Найдите единомышленников</h2><p>Знакомьтесь с мастерами WEISAN в своём регионе</p>${link('Перейти на карту мастеров','./?region=mine#search')}</article></div>`;
 }
 

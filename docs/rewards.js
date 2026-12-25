@@ -7,9 +7,11 @@ const sum=items=>items.reduce((n,item)=>n+item.amount,0);
 const amount=status=>sum(state.sales.filter(s=>s.status===status));
 const phoneValid=value=>/^[+\d ()-]+$/.test(value)&&/^\d{10,15}$/.test(value.replace(/\D/g,''));
 const terms=`<section class="box terms"><h2>Условия программы</h2>
- <ul><li>Вы получаете 1% от суммы покупки, но не меньше 2 000 ₽. В покупке должен быть станок WEISAN.</li>
- <li>Покупатель переходит по вашей ссылке, называет менеджеру промокод или вашу фамилию.</li>
- <li>Когда появится доступная сумма, отправьте заявку. Деньги переведём на карту или на баланс телефона.</li></ul></section>`;
+ <ol role="list">
+  <li><h3>Порекомендуйте WEISAN</h3><p>Знакомый переходит по вашей ссылке или называет менеджеру ваш промокод либо вашу фамилию.</p></li>
+  <li><h3>Знакомый покупает станок</h3><p>Если в заказе есть станок WEISAN, вам начислят <strong>1% от суммы покупки</strong>, но не меньше <strong>2 000 ₽</strong>.</p></li>
+  <li><h3>Запросите выплату</h3><p>Когда сумма станет доступна, отправьте заявку. Деньги переведём на карту или на баланс телефона.</p></li>
+ </ol></section>`;
 function simulateEarnings(key){
  if(key==='off')return setScenario('draft');
  if(!state.live)setScenario('published');
@@ -42,7 +44,7 @@ function rewards(){
  const available=amount('available'),waiting=amount('waiting'),paid=sum(transfers);
  const buyers=new Set(sales.map(s=>s.buyer)).size;
  const heading=`<div><h1>Зарабатывайте вместе с WEISAN</h1><p>Рекомендуйте станки, которыми пользуетесь сами</p></div>`;
- const intro=`<article class="box join"><h2>От 2 000 ₽ за станок</h2><p>${state.live?'Поделитесь персональной ссылкой или промокодом.':'Участвовать в программе можно после публикации мастерской'}</p>${state.live?btn('Участвовать','join','primary'):goWorkshop()}</article>`;
+ const intro=`<article class="box join"><h2>От 2 000 ₽ за станок</h2><p>${state.live?'Поделитесь персональной ссылкой или промокодом.':'Чтобы участвовать, опубликуйте мастерскую.'}</p>${state.live?btn('Участвовать','join','primary'):link('Моя мастерская','#workshop','primary')}</article>`;
  const shared=(title,key,value)=>`<div><small>${title}</small><div class="share-value"><span>${value}</span>${btn('Скопировать',key,'text-link','Copy')}</div></div>`;
  const results=`<div class="success">${icon('CircleCheck')} Вы участвуете в программе</div>
  <section class="box amounts">

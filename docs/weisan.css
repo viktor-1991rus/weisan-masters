@@ -256,9 +256,48 @@ body[data-mode=order] :is(.subfilters,.bar) .text-btn:hover{color:var(--action)}
 .machine-list,.choices{flex-wrap:wrap}
 .machine-list span{display:flex;gap:7px;align-items:center;background:var(--tint);padding:7px 10px;border-radius:7px;font-weight:610;font-size:13px}
 .machine-list svg{color:var(--link)}
-.thread{margin:20px 0;background:#f1f6fa;border-radius:12px;max-height:28vh;min-height:100px;overflow:auto;padding:17px;color:var(--muted)}
-.thread p{margin-left:auto;background:#d9eefc;border-radius:10px 10px 0 10px;max-width:86%;width:fit-content;padding:9px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
+/* Выбор темы относится к переписке и не меняет режим поиска на карте. */
+.chat{border-radius:16px;--pad:24px}
+.chat .panel-top{padding-block:16px}
+.chat h2{font-size:clamp(17px,4.6vw,21px)}
+.chat .close{min-width:44px;height:44px}
+@media(max-width:475px){.chat h2>span{display:none}}
+.chat-purpose{margin:20px 0 0;padding:0;min-width:0;border:0}
+.chat-purpose legend{font-size:14px;font-weight:640;padding:0;margin-bottom:8px}
+.chat-purpose>div{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;background:var(--tint);border-radius:13px;border:1px solid var(--rule)}
+.chat-purpose label{position:relative;cursor:pointer;min-width:0}
+.chat-purpose input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chat-purpose span{min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;font-size:14px;font-weight:640;color:var(--ink);transition:background-color .2s,color .2s}
+.chat-purpose input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.chat-purpose input:checked+span{background:var(--blue);color:white}
+.chat-purpose input[value=order]:checked+span{background:var(--teal);color:var(--ink)}
+.chat-purpose .detail{stroke:currentColor}
+.chat[data-purpose=drive]{--button:var(--blue);--button-text:white;--action:var(--blue);--action-hover:#0972b8;--action-pressed:#075f9a}
+.chat[data-purpose=order]{
+ --button:var(--teal);--button-text:var(--ink);--action:var(--teal);
+ --action-hover:color-mix(in srgb,var(--teal) 85%,white);
+ --action-pressed:color-mix(in srgb,var(--teal) 80%,var(--ink))
+}
+.chat .chat-detail{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.chat-detail b{font-weight:620;color:var(--ink)}
+.chat .sketch{position:relative;overflow:hidden}
+.chat .sketch input{position:absolute;inset:0;height:100%;width:100%;opacity:0;cursor:pointer}
+.chat .sketch:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.chat textarea{font-size:16px;line-height:1.45}
+.chat .note{font-size:13px;line-height:1.5}
+.thread:empty{display:none}
+.thread{margin-top:16px;max-height:26dvh;overflow:auto;color:var(--ink)}
+.thread p{margin-left:auto;background:#e8f4fd;border-radius:10px 10px 0 10px;max-width:90%;width:fit-content;padding:9px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
 .thread small{display:block}.attachment{overflow-wrap:anywhere}
+@media(max-width:420px){
+ .panel.chat{--pad:16px}
+ .chat-purpose span{font-size:13px;gap:5px}
+ .chat .buttons{display:grid;grid-template-columns:auto 1fr}
+}
+@media(max-width:370px){
+ .chat-purpose svg{display:none}
+ .chat .buttons :is(.primary,.second){padding-inline:10px}
+}
 .application{width:670px}
 .progress i{height:4px;flex:1;background:var(--rule);border-radius:8px}
 .progress .done{background:var(--blue)}

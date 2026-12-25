@@ -95,7 +95,12 @@ const pickers=(()=>{
    if(current!==control)return;
    const box=input.getBoundingClientRect();
    const viewport=window.visualViewport;
-   const top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
+   let top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
+   // На телефоне список адресов помещается между закреплёнными панелями мастерской.
+   if(input.closest('.editor')&&matchMedia('(max-width:850px)').matches){
+    top=Math.max(top,document.getElementById('dock').getBoundingClientRect().bottom);
+    bottom=Math.min(bottom,input.form.querySelector('.editor-buttons').getBoundingClientRect().top);
+   }
    if(!box.width||box.bottom<top||box.top>bottom)return close();
    const below=bottom-box.bottom-14,above=box.top-top-14;
    const up=below<Math.min(260,Math.max(matches.length,1)*42+14)&&above>below;

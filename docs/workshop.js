@@ -8,6 +8,64 @@ const specialties={
 };
 const channels={max:'MAX',tg:'Telegram',vk:'ВКонтакте'};
 const dataFields={...names,machines:'Станки',drive:'Тест-драйв',orders:'Приём заказов',works:'Работы',materials:'Материалы',parts:'Детали',description:'О себе',portrait:'Фото со станком',photos:'Примеры работ',...channels};
+const contactFormats={
+ max:{hosts:['max.ru'],handle:/^[a-z][a-z0-9_]{4,}$/i,example:'Вставьте ссылку из профиля MAX или введите логин, например @master_01.'},
+ tg:{hosts:['t.me','telegram.me'],handle:/^[a-z][a-z0-9_]{3,30}[a-z0-9]$/i,example:'Введите логин или ссылку, например @master_01 или t.me/master_01.'},
+ vk:{hosts:['vk.com','vk.ru','m.vk.com','m.vk.ru'],handle:/^(?:id[1-9]\d*|[a-z][a-z0-9_.]{3,}[a-z0-9])$/i,example:'Введите логин или ссылку, например master_01 или vk.com/master_01.'}
+};
+function validContact(key,value){
+ const text=value.trim(),{hosts,handle}=contactFormats[key];
+ if(!text)return true;
+ if(/\s|\\/.test(text))return false;
+ if(/^(?:www\.)?(?:max\.ru|telegram\.me|t\.me|(?:m\.)?vk\.(com|ru))$/i.test(text))return false;
+ if(handle.test(text.replace(/^@/,'')))return true;
+ if(!text.includes('.'))return false;
+ let url;
+ try{url=new URL(/^https?:\/\//i.test(text)?text:'https://'+text)}catch{return false}
+ if(url.username||url.password||url.port)return false;
+ const host=url.hostname.replace(/^www\./,'');
+ const path=url.pathname.slice(1).replace(/\/$/,'');
+ if(key==='tg'&&!path&&host.endsWith('.t.me'))return handle.test(host.slice(0,-5));
+ if(!hosts.includes(host))return false;
+ if(key==='max'&&/^u\/[\w-]+$/.test(path))return true;
+ if(key==='tg'&&/^\+\d{10,15}$/.test(path))return true;
+ return handle.test(path);
+}
+function contactFields(w){
+ return Object.entries(channels).map(([key,title])=>
+  `<div class="contact-field">
+   ${field(title,key,w[key],'text','maxlength="160" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Логин или ссылка"')}
+   <div class="contact-warning" id="warning-${key}" role="alert" hidden>${icon('AlertCircle',18)}<div><strong>Неверный формат</strong><span></span></div></div>
+  </div>`).join('');
+}
+function checkContact(input){
+ const valid=validContact(input.name,input.value);
+ const warning=$('#warning-'+input.name);
+ if(valid){
+  input.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-describedby');
+ }else{
+  const short=/^@?[a-z][a-z0-9_]{0,3}$/i.test(input.value.trim());
+  const message=short?'В логине нужно хотя бы 5 знаков. Например, @master_01.':contactFormats[input.name].example;
+  const hint=$('span',warning);
+  if(hint.textContent!==message)hint.textContent=message;
+  input.setAttribute('aria-invalid','true');
+  input.setAttribute('aria-describedby',warning.id);
+ }
+ warning.hidden=valid;
+ return valid;
+}
+function checkContacts(){
+ const invalid=$$('.contact-field input').filter(el=>!checkContact(el));
+ return invalid[0];
+}
+function watchContacts(){
+ for(const input of $$('.contact-field input')){
+  input.onblur=()=>checkContact(input);
+  input.oninput=()=>{if(input.hasAttribute('aria-invalid'))checkContact(input)};
+  if(input.value)checkContact(input);
+ }
+}
 function publicProfile(w){
  return `<article class="public-info">
  <div class="person">${w.portrait?`<img src="${esc(w.portrait)}" alt="Мастер">`:''}<div><h2>${esc(Owner.publicName())}</h2><p>${esc(w.city)}</p></div></div>
@@ -55,7 +113,8 @@ function chips(w){
  ${k==='works'?'':`<div id="${k}Other" ${w[k].includes('Другое')?'':'hidden'}>${field(k==='parts'?'Другие детали':'Другие материалы',k+'Other',w[k+'Other'],'text','maxlength="140"')}</div>`}</fieldset>`).join('');
 }
 function workshop(){
- draft=structuredClone(state.draft);
+ // При переходе между вкладками оставляем незавершённые правки в памяти.
+ draft??=structuredClone(state.draft);
  const w=draft;
  stage.innerHTML=`<div class="work-head">${btn('Назад','back','text-link','ArrowLeft')}<h1>Моя мастерская</h1>${statusChips()}</div>
  <div class="work-layout">
@@ -77,10 +136,13 @@ function workshop(){
  <div id="photos"><h3>Мастерская и примеры работ · до 5 фото</h3><div class="uploads"></div></div>
  <label class="input-label" id="description">О себе<textarea rows="5" name="description" maxlength="800" placeholder="Расскажите о своей мастерской">${esc(w.description)}</textarea><small id="counter"></small></label></section>
  <section class="box"><h2>Связь</h2><p>Клиенты могут написать на сайте. Мессенджеры можно добавить по желанию.</p>
- ${Object.entries(channels).map(([k,label])=>field(label,k,w[k],'text','maxlength="160" placeholder="Имя пользователя или ссылка"')).join('')}
+ ${contactFields(w)}
  <small>Контакты видны только пользователям, вошедшим в аккаунт.</small></section>
- <div class="legal">Перед отправкой прочитайте ${btn('правила публикации','publication','inline')}. Нажимая «Отправить на проверку», вы принимаете ${btn('условия сервиса','terms','inline')} и даёте <a class="inline" href="https://wm210.ru/privacy" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>.</div>
- <div class="editor-buttons">${btn('Сохранить черновик','saveDraft')}${btn('Отправить на проверку','submitWorkshop','primary')}</div>
+ <div class="legal">
+  <p>Прочитайте <a class="inline" href="#publication" data-action="publication" aria-haspopup="dialog">правила публикации</a>.</p>
+  <p>Нажимая «Отправить на проверку», вы принимаете <a class="inline" href="#terms" data-action="terms" aria-haspopup="dialog">условия сервиса</a> и даёте <a class="inline" href="https://wm210.ru/privacy" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>.</p>
+ </div>
+ <div class="editor-buttons">${btn('<span>Сохранить черновик</span>','saveDraft')}${btn('<span>Отправить на проверку</span>','submitWorkshop','primary')}</div>
  </form></div>`;
  const form=$('.editor');
  form.onsubmit=e=>e.preventDefault();
@@ -100,7 +162,7 @@ function workshop(){
   }else w[name]=e.target.type==='checkbox'?checked:value;
   updateWorkshop();
  };
- modelPicker();photoRows();updateWorkshop();
+ modelPicker();photoRows();watchContacts();updateWorkshop();
  if(focusProblem){focusProblem=false;requestAnimationFrame(()=>jump('portrait'))}
 }
 function updateWorkshop(){
@@ -226,9 +288,10 @@ for(const id of ['publication','terms'])actions[id]=()=>{
 };
 actions.saveDraft=b=>busy(b,()=>{
  state.draft=structuredClone(draft);
- if(Owner.save())toast('Черновик сохранён');
+ if(Owner.save())toast(checkContacts()?'Черновик сохранён. Проверьте раздел «Связь».':'Черновик сохранён');
 });
 actions.submitWorkshop=b=>{
+ const invalidContact=checkContacts();
  if(!validLocation())return;
  if(!draft.machines.length){toast('Выберите хотя бы один станок');return jump('machines')}
  if(draft.orders&&!draft.works.length){toast('Выберите вид работ для заказов');return jump('services')}
@@ -236,12 +299,18 @@ actions.submitWorkshop=b=>{
  for(const k of ['parts','materials']){
   if(draft[k].includes('Другое')&&!draft[k+'Other']?.trim()){toast('Добавьте свой вариант');return jump(k+'Other')}
  }
+ if(invalidContact){
+  invalidContact.focus({preventScroll:true});
+  invalidContact.closest('.contact-field').scrollIntoView({block:'center',behavior:motion.matches?'smooth':'instant'});
+  return;
+ }
+ for(const key of Object.keys(channels))draft[key]=draft[key].trim();
  busy(b,()=>{
   state.draft=structuredClone(draft);
   state.pending=structuredClone(draft);
   if(state.live)state.review='checking';
   else state.status='pending';
   if(!Owner.save())return;
-  render();toast('Мастерская отправлена на проверку в демоверсии');
+  draft=null;render();toast('Мастерская отправлена на проверку в демоверсии');
  });
 };

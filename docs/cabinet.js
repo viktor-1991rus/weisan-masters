@@ -75,14 +75,26 @@ function busy(button,done){
 }
 function navigation(items,dock=false){
  return items.map(([id,ic,title,short])=>{
-  const label=icon(ic)+`<span>${dock&&short||title}</span>`;
+  const count=dock&&id==='messages'?'<b aria-hidden="true" hidden></b>':'';
+  const label=icon(ic)+`<span>${dock&&short||title}</span>`+count;
   if(id==='machines')return `<button disabled>${label}<small>Скоро</small></button>`;
   return `<a href="${id==='map'?'./':'#'+id}" ${id===current?'aria-current="page"':''}>${label}</a>`;
  }).join('');
 }
+function updateDockCount(){
+ const inbox=$('#dock a[href="#messages"]');
+ if(!inbox)return;
+ const count=Owner.unread();
+ inbox.setAttribute('aria-label',count?'Сообщения, новых '+count:'Сообщения');
+ const badge=$('b',inbox);
+ badge.hidden=!count;
+ badge.textContent=count>99?'99+':count;
+}
+window.addEventListener('owner-change',updateDockCount);
 function drawNav(){
  $('.rail').innerHTML=`<nav aria-label="Личный кабинет">${navigation(menu)}</nav>${btn('Демо-сценарии','demo','demo','SlidersHorizontal')}`;
- $('#dock').innerHTML=navigation(menu.slice(0,4),true)+btn('<span>Ещё</span>','more',current==='settings'?'chosen':'','Ellipsis');
+ $('#dock').innerHTML=navigation(menu.slice(0,4),true)+`<button type="button" data-action="more" aria-haspopup="dialog" ${current==='settings'?'aria-current="page"':''}>${icon('Ellipsis')}<span>Ещё</span></button>`;
+ updateDockCount();
 }
 function demo(){
  const presets=(list,key,selected)=>Object.entries(list).map(([id,t])=>`<button data-${key}="${id}" aria-pressed="${selected===id}">${t}${selected===id?icon('Check',18):''}</button>`).join('');
@@ -108,6 +120,7 @@ function demo(){
  };
 }
 function setScenario(key){
+ draft=null;
  const w=state.draft;
  if(['draft','pending','returned'].includes(key)){
   state.pending=null;state.rejected=key==='returned'?w.portrait:'';
@@ -226,6 +239,9 @@ function edit(){
    state.pending={...(state.review&&state.pending||state.live),country:w.country,region:w.region,city:w.city,point:w.point};
    if(state.review!=='fix')state.review='checking';
   }
+  if(draft&&moved(w,state.draft)){
+   for(const k of [...Object.keys(names),'point'])draft[k]=w[k];
+  }
   Object.assign(state,{draft:w,name:values.get('person').trim(),phone:values.get('phone'),email:values.get('email')});
   if(Owner.save()){d.close();settings();toast('Данные сохранены')}
  };
@@ -250,7 +266,7 @@ function render(){
  document.body.classList.toggle('embedded',!!embed);
  if(!embed)drawNav();
  document.title=menu.find(x=>x[0]===current)[2]+' — WEISAN';
- window.scrollTo(0,0);
+ window.scrollTo({top:0,behavior:'instant'});
  if(embed==='public')return publicPage();
  views[current]();
  if(motion.matches){
@@ -271,9 +287,17 @@ const actions={
 document.addEventListener('click',e=>{
  const target=e.target.closest('button[data-action],a');
  if(!target)return;
+ if(target.matches('.legal a[data-action]')){
+  e.preventDefault();
+  actions[target.dataset.action]();
+  return;
+ }
  if(target.tagName==='A'){
   if(target.closest('dialog')&&target.hash)target.closest('dialog').close();
   if(target.hash==='#messages'&&current==='messages'&&document.body.classList.contains('talking'))render();
+  else if(target.closest('#dock')&&target.hash==='#'+current){
+   e.preventDefault();window.scrollTo({top:0,behavior:motion.matches?'smooth':'instant'});
+  }
   return;
  }
  const act=target.dataset.action;

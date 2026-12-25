@@ -1,9 +1,9 @@
 /* Карта мастеров · общие цвета и карта в graphite.css */
 html{scrollbar-gutter:auto;overflow-y:scroll}
 body{
- --action:var(--blue);--action-hover:#0972b8;--action-pressed:#075f9a;
+ --action:var(--blue);
  --button:var(--blue);--button-text:white;
- --soft:#86cafe;--success:#5fee88;--yellow:#ffd24a;
+ --soft:#86cafe;--yellow:#ffd24a;
 }
 body[data-mode=order]{
  --button:var(--teal);--button-text:var(--ink);--soft:var(--teal);

@@ -76,7 +76,7 @@
 .site-nav .owner-menu :is(a,button):hover{background:#ffffff14}
 .site-nav .owner-menu .inbox{position:relative;width:44px}
 .site-nav .owner-menu svg{display:block;width:22px;height:22px}
-.site-nav .owner-menu b{display:grid;place-items:center;background:#1084d1;border-radius:50%;width:36px;height:36px;font-size:14px;color:#fff}
+.site-nav .owner-menu b{display:grid;place-items:center;background:var(--blue);border-radius:50%;width:36px;height:36px;font-size:14px;color:#fff}
 .site-nav .owner-menu .inbox b{position:absolute;top:0;right:0;min-width:20px;width:auto;padding:0 4px;height:20px;font-size:14px}
 .site-nav .owner-menu button>span{max-width:145px;overflow:hidden;text-overflow:ellipsis}
 .profile-links{position:absolute;right:0;top:calc(100% + 6px);display:grid;padding:8px;border-radius:12px;background:#0e1e33;box-shadow:0 10px 24px #0e1e3330;max-height:80dvh;overflow:auto}
@@ -85,7 +85,7 @@
 .owner-card.master[hidden]{display:none}
 .owner-card.master .who{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:44px;color:inherit;padding:0}
 .owner-card .who>span:nth-child(2){flex:1}
-.owner-card .who>span:last-child{font-size:22px;color:#086fb1}
+.owner-card .who>span:last-child{font-size:22px;color:var(--blue)}
 .owner-card small{display:block;color:#54677c;font-size:14px}
 .owner-round{border-radius:50%;display:grid;place-items:center;overflow:hidden;width:46px;height:46px;background:#e4f3fc;color:#086fb1;font-weight:650}
 .owner-card.master .collage img{flex:1}.owner-card.master .collage img:first-child{flex:1.18}
@@ -97,7 +97,7 @@
 .owner-card.master .equipment{font:650 16px/1.4 var(--font);margin:0}
 .owner-tags{display:flex;flex-wrap:wrap;gap:6px}
 .owner-tags span{font-size:14px;color:#086bab;background:#e9f5ff;padding:5px 8px;border-radius:8px}
-.owner-card .open-profile{min-height:48px;color:#086bab;background:#edf7ff;border-radius:10px;font:600 14px var(--font)}
+.owner-card .open-profile{min-height:48px;color:var(--blue);background:transparent;border:2px solid currentColor;border-radius:10px;font:600 14px var(--font)}
 dialog.owner-frame{position:fixed;inset:0;margin:auto;padding:0;width:min(1200px,96vw);max-width:100%;height:92dvh;max-height:100dvh;border:0;border-radius:16px;background:white;overflow:hidden}
 dialog.owner-frame::backdrop{background:#0e1e3399}
 .owner-frame iframe{width:100%;height:100%;border:0}

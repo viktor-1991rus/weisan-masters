@@ -9,7 +9,7 @@ const phoneValid=value=>/^[+\d ()-]+$/.test(value)&&/^\d{10,15}$/.test(value.rep
 const terms=`<section class="box terms"><h2>Условия программы</h2>
  <ol role="list">
   <li><h3>Порекомендуйте WEISAN</h3><p>Знакомый переходит по вашей ссылке или называет менеджеру ваш промокод либо вашу фамилию.</p></li>
-  <li><h3>Знакомый покупает станок</h3><p>Если в заказе есть станок WEISAN, вам начислят <strong>1% от суммы покупки</strong>, но не меньше <strong>2 000 ₽</strong>.</p></li>
+  <li><h3>Знакомый покупает станок</h3><p>Если в заказе есть станок WEISAN, вам начислят <strong>1% от суммы покупки</strong>, но не меньше <strong>2 000 ₽</strong>, а клиент получит подарок при покупке.</p></li>
   <li><h3>Запросите выплату</h3><p>Когда сумма станет доступна, отправьте заявку. Деньги переведём на карту или на баланс телефона.</p></li>
  </ol></section>`;
 function simulateEarnings(key){
@@ -45,7 +45,11 @@ function rewards(){
  const buyers=new Set(sales.map(s=>s.buyer)).size;
  const heading=`<div><h1>Зарабатывайте вместе с WEISAN</h1><p>Рекомендуйте станки, которыми пользуетесь сами</p></div>`;
  const intro=`<article class="box join"><h2>От 2 000 ₽ за станок</h2><p>${state.live?'Поделитесь персональной ссылкой или промокодом.':'Чтобы участвовать, опубликуйте мастерскую.'}</p>${state.live?btn('Участвовать','join','primary'):link('Моя мастерская','#workshop','primary')}</article>`;
- const shared=(title,key,value)=>`<div><small>${title}</small><div class="share-value"><span>${value}</span>${btn('Скопировать',key,'text-link','Copy')}</div></div>`;
+ const copyButton=key=>{
+  const label=key==='copyLink'?'Скопировать ссылку':'Скопировать промокод';
+  return `<button type="button" class="text-link" data-action="${key}" aria-label="${label}" title="${label}">${icon('Copy',19)}</button>`;
+ };
+ const shared=(title,key,value)=>`<div><small>${title}</small><div class="share-value"><span>${value}</span>${copyButton(key)}</div></div>`;
  const results=`<div class="success">${icon('CircleCheck')} Вы участвуете в программе</div>
  <section class="box amounts">
  <div><small>Вознаграждение за всё время</small><strong>${money(sum(sales))}</strong></div>

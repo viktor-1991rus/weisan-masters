@@ -262,6 +262,10 @@ body[data-mode=order] :is(.subfilters,.bar) .text-btn:hover{color:var(--action)}
 .chat h2{font-size:clamp(17px,4.6vw,21px)}
 .chat .close{min-width:44px;height:44px}
 @media(max-width:475px){.chat h2>span{display:none}}
+.chat-owner{display:flex;align-items:center;gap:12px}
+.chat[data-purpose=order] .chat-machine,.chat .peer-note[hidden],.chat form[hidden]{display:none}
+.chat-machine .picker-input{font-size:16px;min-height:48px;padding-right:42px}
+.chat-machine .picker-input:focus{outline:2px solid var(--blue);outline-offset:-1px}
 .chat-purpose{margin:20px 0 0;padding:0;min-width:0;border:0}
 .chat-purpose legend{font-size:14px;font-weight:640;padding:0;margin-bottom:8px}
 .chat-purpose>div{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;background:var(--tint);border-radius:13px;border:1px solid var(--rule)}

@@ -309,6 +309,7 @@ legend{margin-bottom:10px;padding:0}
 .excerpt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:14px}
 .count{flex:none;color:white;background:var(--blue);font-size:14px;border-radius:50%;line-height:23px;text-align:center;width:23px}
 #chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.select-thread{grid-row:1/-1;display:grid;place-items:center;align-content:center;gap:12px;padding:24px;text-align:center;text-wrap:balance;background:#f5f8fc;color:var(--blue)}
 .chat-top,.compose{padding:18px 20px}
 .bubbles{padding:22px;display:flex;flex-direction:column;gap:12px;background:#f5f8fc;overflow:auto}
 .bubble{align-self:start;max-width:82%;background:white;border-radius:12px 12px 12px 0;padding:14px 16px;white-space:pre-line}
@@ -339,9 +340,10 @@ legend{margin-bottom:10px;padding:0}
 .amounts .primary{padding-inline:16px;margin-top:8px}
 .sharing{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px}
 .sharing .secondary{justify-self:start}
-.share-value{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:590}
+.share-value{display:flex;align-items:center;gap:2px;font-weight:590}
 .share-value span{overflow-wrap:anywhere}
-.share-value .text-link{flex:none;font-size:14px}
+.share-value .text-link{flex:none;width:44px;border-radius:10px}
+.share-value .text-link:hover,.share-value .text-link:focus-visible{background:#ecf6ff}
 .qr{text-align:center}
 .qr img{display:block;width:188px;margin:auto}
 .qr .text-link{font-size:14px}
@@ -409,7 +411,7 @@ legend{margin-bottom:10px;padding:0}
  .criteria button{font-size:14px;gap:5px}
  .editor-buttons button{font-size:14px;padding:8px}
  .stats,.settings-grid{grid-template-columns:1fr 1fr}
- .resource,.share-value{align-items:flex-start;flex-direction:column;gap:6px}
+ .resource{align-items:flex-start;flex-direction:column;gap:6px}
  .chats{grid-template-columns:minmax(250px,40%) minmax(0,1fr)}
  .bubble{max-width:95%}
  .compose{padding:10px}
@@ -470,6 +472,7 @@ legend{margin-bottom:10px;padding:0}
 @media(max-width:760px){
  .chats{display:block;height:auto;min-height:55dvh}
  .chats aside{border:0}
+ body:not(.talking) #chat{display:none}
  .mobile{display:inline-flex!important}
  body.talking .workspace{padding:0;width:100%}
  body.talking #stage>h1,body.talking .chats aside{display:none}
@@ -495,7 +498,7 @@ legend{margin-bottom:10px;padding:0}
  .promos article{min-height:185px}
  .promos article p{max-width:76%;margin:12px 0}
  .meet:before{opacity:.6}
- .share-value,.resource{flex-direction:column;align-items:flex-start;gap:4px}
+ .resource{flex-direction:column;align-items:flex-start;gap:4px}
  .qr{display:flex;align-items:center;justify-content:flex-start;gap:12px}
  .qr img{width:141px;flex:none;margin:0}
  .history>div{grid-template-columns:1fr auto;gap:4px}

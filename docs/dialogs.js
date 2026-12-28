@@ -98,35 +98,48 @@ function connect(o,channel){
   $('.second',d).onclick=()=>d.close();
  });
 }
+// Закрытая панель остаётся в DOM до конца анимации. Подпись должна вести в новый список.
+let chatSequence=0;
 function chat(o){
- const model=o.machines.find(m=>seriesField.value?family(m)===seriesField.value:
-  groups[types.indexOf(typeField.value)]?.includes(family(m)))||o.machines[0];
+ const fieldId='chat-machine-'+(++chatSequence);
+ const machines=[...new Set(o.machines)];
+ const model=machines.find(m=>seriesField.value?family(m)===seriesField.value:
+  groups[types.indexOf(typeField.value)]?.includes(family(m)))||machines[0];
  const work=o.works.includes(workNames.indexOf(workField.value))?workField.value:workNames[o.works[0]];
  const service=work&&work!=='Распил металла'?work+' работы':work;
  const options=[
-  {kind:'drive',title:'Тест-драйв',symbol:'lathe',detail:model,
-   greeting:'Здравствуйте! Хочу узнать подробнее о станке '+model+'. '},
-  {kind:'order',title:'Заказ детали',symbol:'gear',detail:service,
-   greeting:service?'Здравствуйте! Хочу обсудить изготовление детали. ':'Здравствуйте! Принимаете ли вы заказы на изготовление деталей? '}
+  {kind:'drive',title:'Тест-драйв',symbol:'lathe'},
+  {kind:'order',title:'Заказ детали',symbol:'gear'}
  ];
- const d=modal('<span>Личный кабинет · </span>Сообщения',`${identity(o)}
+ const peer=ChatActions.mapPeer(o.id);
+ const d=modal('<span>Личный кабинет · </span>Сообщения',`<div class="chat-owner">${identity(o)}${ChatActions.trigger}</div>
  <fieldset class="chat-purpose"><legend>Цель обращения</legend>
   <div>${options.map(({kind,title,symbol})=>`<label><input type="radio" name="purpose" value="${kind}">
    <span>${icon(symbol,18)}${title}</span></label>`).join('')}</div>
  </fieldset>
+ ${machines.length>1?`<div class="field chat-machine"><label for="${fieldId}">Станок</label>
+  <select id="${fieldId}" required>${machines.map(m=>`<option ${m===model?'selected':''}>${esc(m)}</option>`).join('')}</select></div>`:''}
  <div class="chat-content"></div>
+ ${ChatActions.notice}
  <p class="note">Демонстрация переписки. Сообщения и эскизы не отправляются мастеру.</p>`,'chat');
  // У каждой темы свой редактор. При переключении сохраняются текст, файл и история.
  const editors=new Map();
- function editor({kind,title,detail,greeting}){
-  const topic=detail?title+' · '+detail:title;
+ const selector=$('.chat-machine select',d);
+ if(selector){
+  pickers.mount(d);
+  selector.onchange=()=>choose('drive');
+ }
+ function editor(topic,kind,detail){
+  const greeting=kind==='drive'?'Здравствуйте! Хочу узнать подробнее о станке '+detail+'. ':
+   service?'Здравствуйте! Хочу обсудить изготовление детали. ':'Здравствуйте! Принимаете ли вы заказы на изготовление деталей? ';
   const id=o.id+':'+topic;
   let conversation=Owner.data.chats.find(c=>c.id===id);
   const messages=conversation?.items||[];
   const section=document.createElement('section');
   section.setAttribute('aria-label',topic);
   const context=kind==='drive'?'Станок':'Вид работ';
-  section.innerHTML=`<p class="chat-detail">${detail?context+' · <b>'+esc(detail)+'</b>':'Уточните у мастера, принимает ли он заказы.'}</p>
+  const hint=detail?context+' · <b>'+esc(detail)+'</b>':'Уточните у мастера, принимает ли он заказы.';
+  section.innerHTML=`${selector&&kind==='drive'?'':'<p class="chat-detail">'+hint+'</p>'}
    <div class="thread" aria-live="polite"></div>
    <form><label class="field">Сообщение<textarea maxlength="1800" rows="3" placeholder="Напишите мастеру"></textarea></label>
    <div class="buttons"><label class="second sketch">${icon('plus',17)} Эскиз<input type="file" accept="image/*,application/pdf"></label><button class="primary">Отправить</button></div>
@@ -141,6 +154,7 @@ function chat(o){
   file.onchange=()=>attachment.textContent=file.files[0]?.name||'';
   $('form',section).onsubmit=e=>{
    e.preventDefault();
+   if(ChatActions.blocked(peer))return;
    const text=input.value.trim(),filename=file.files[0]?.name;
    if(!text&&!filename)return;
    const time=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
@@ -157,11 +171,21 @@ function chat(o){
   return section;
  }
  function choose(kind){
-  if(!editors.has(kind))editors.set(kind,editor(options.find(opt=>opt.kind===kind)));
+  const {title}=options.find(opt=>opt.kind===kind);
+  const detail=kind==='drive'?selector?.value||model:service;
+  const topic=detail?title+' · '+detail:title;
+  if(!editors.has(topic))editors.set(topic,editor(topic,kind,detail));
+  const section=editors.get(topic);
   d.dataset.purpose=kind;
-  $('.chat-content',d).replaceChildren(editors.get(kind));
-  const thread=$('.thread',d);
+  $('.chat-content',d).replaceChildren(section);
+  const thread=$('.thread',section);
   thread.scrollTop=thread.scrollHeight;
+  const blocked=ChatActions.blocked(peer);
+  $('form',section).hidden=blocked;
+  $('.peer-note',d).hidden=!blocked;
+  const actions=mode=>ChatActions.open(peer,o.name,topic,()=>choose(kind),mode);
+  $('.peer-actions',d).onclick=()=>actions();
+  $('.peer-note button',d).onclick=()=>actions('unblock');
  }
  const selected=$('[name=purpose][value="'+(order?'order':'drive')+'"]',d);
  selected.checked=true;

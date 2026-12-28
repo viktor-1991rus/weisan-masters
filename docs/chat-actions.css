@@ -1,0 +1,19 @@
+button.peer-actions,.peer-head button{display:grid;place-items:center;flex:none;margin-left:auto;border-radius:10px;width:44px;height:44px;color:var(--ink);background:#eff4f9}
+button.peer-actions:hover,.peer-head button:hover{background:#dfedf7}
+.peer-note{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;padding:12px;font-size:14px;color:var(--muted);text-align:center}
+.peer-note button{min-height:44px;color:var(--link);font-weight:640}
+.peer-dialog{width:min(440px,94vw);max-height:90dvh;border:0;padding:clamp(16px,5vw,26px);border-radius:16px;background:white;color:var(--ink);overscroll-behavior:contain}
+.peer-dialog::backdrop{background:#07142588}
+.peer-dialog[open],.peer-dialog form,.peer-dialog label{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.peer-head{display:flex;align-items:center;gap:10px}
+.peer-head h2{font-size:20px;line-height:1.24}
+.peer-head button{font:400 25px/1 var(--font);padding:0}
+.peer-dialog p{font-size:14px;line-height:1.5;overflow-wrap:anywhere;color:var(--muted)}
+.peer-dialog label{gap:7px;font-size:15px;font-weight:640}
+.peer-dialog textarea{width:100%;min-width:0;resize:vertical;font:465 16px/1.45 var(--font);border:1px solid #c9d6e0;padding:12px;border-radius:10px}
+.peer-dialog textarea:focus{outline:2px solid var(--blue)}
+.peer-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.peer-dialog>button,.peer-buttons button{display:block;min-height:48px;padding:10px 12px;border-radius:10px;font:620 15px/1.35 var(--font);background:#eff4f9;color:var(--ink)}
+.peer-dialog>button:hover,.peer-buttons button:hover{background:#dfedf7}
+.peer-buttons button[type=submit],.peer-dialog [data-done]{flex:auto;background:var(--blue);color:white}
+.peer-buttons button[type=submit]:hover,.peer-dialog [data-done]:hover{background:#0972b8}

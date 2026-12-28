@@ -177,8 +177,9 @@ function home(){
 }
 
 
-let current,thread=-1,focusProblem=false;
+let current,focusProblem=false;
 function messages(){
+ let thread=-1;
  const list=state.chats;
  stage.innerHTML=`<h1>Сообщения</h1>`+(list.length?`<section class="box chats"><aside><label class="search">${icon('Search',19)}<input type="search" placeholder="Поиск по диалогам" aria-label="Поиск по диалогам"></label>
  <div id="threads"></div></aside><div id="chat"></div></section>`:`<div class="box empty">${icon('MessagesSquare',40)}<h2>Здесь появятся сообщения от клиентов</h2>${goWorkshop()}</div>`);
@@ -195,15 +196,26 @@ function messages(){
   thread=i;
   const c=list[i],chat=$('#chat');
   document.body.classList.toggle('talking',!!c);
-  if(!c){chat.replaceChildren();rows();return}
+  if(!c){
+   chat.innerHTML=`<div class="select-thread">${icon('MessagesSquare',32)}<p>Выберите диалог, чтобы прочитать сообщения</p></div>`;
+   rows();return;
+  }
   if(c.unread){c.unread=0;Owner.save()}
   rows();
-  chat.innerHTML=`<div class="chat-top"><button aria-label="Назад" class="mobile">${icon('ArrowLeft')}</button><div><h3>${esc(c.name)}</h3><span class="topic">${esc(c.topic)}</span></div></div>
+  const peer=ChatActions.peer(c);
+  const options=mode=>ChatActions.open(peer,c.name,c.topic,()=>show(i),mode);
+  chat.innerHTML=`<div class="chat-top"><button aria-label="Назад" class="mobile">${icon('ArrowLeft')}</button><div><h3>${esc(c.name)}</h3><span class="topic">${esc(c.topic)}</span></div>${ChatActions.trigger}</div>
   <div class="bubbles" aria-live="polite">${c.items.map(m=>`<div class="bubble ${m.mine?'mine':''}">${esc(m.text)}${m.file?`<small>${icon('Paperclip',16)} ${esc(m.file)}</small>`:''}<time>${esc(m.time)}</time></div>`).join('')}</div>
-  <form class="compose"><div class="row"><label aria-label="Прикрепить эскиз">${icon('Paperclip')}<input type="file" accept="image/*,application/pdf" hidden></label><textarea aria-label="Сообщение" maxlength="1800" rows="1" placeholder="Написать сообщение…">${esc(c.draft)}</textarea><button class="primary" aria-label="Отправить">${icon('Send')}</button></div><small></small></form>`;
-  const input=$('textarea',chat),file=$('input',chat),log=$('.bubbles');
+  ${ChatActions.blocked(peer)?ChatActions.notice:`<form class="compose"><div class="row"><label aria-label="Прикрепить эскиз">${icon('Paperclip')}<input type="file" accept="image/*,application/pdf" hidden></label><textarea aria-label="Сообщение" maxlength="1800" rows="1" placeholder="Написать сообщение…">${esc(c.draft)}</textarea><button class="primary" aria-label="Отправить">${icon('Send')}</button></div><small></small></form>`}`;
+  const log=$('.bubbles',chat);
   log.scrollTop=log.scrollHeight;
-  $('.chat-top button').onclick=()=>show(-1);
+  $('.chat-top .mobile',chat).onclick=()=>show(-1);
+  $('.peer-actions',chat).onclick=()=>options();
+  if(ChatActions.blocked(peer)){
+   $('.peer-note button',chat).onclick=()=>options('unblock');
+   return;
+  }
+  const input=$('textarea',chat),file=$('input',chat);
   input.oninput=()=>{c.draft=input.value;Owner.save()};
   file.onchange=()=>$('.compose small').textContent=file.files[0]?.name||'';
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();input.form.requestSubmit()}};
@@ -218,7 +230,7 @@ function messages(){
  }
  search.oninput=rows;
  $('#threads').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.index)};
- show(matchMedia('(max-width:760px)').matches?-1:0);
+ show(-1);
 }
 function settings(){
  const w=state.draft;
@@ -340,9 +352,6 @@ if(embed==='workshop')window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==window.parent||e.data!=='cancel-workshop')return;
  const modal=$$('dialog[open]').at(-1);
  if(modal)modal.close();else actions.back();
-});
-matchMedia('(max-width:760px)').addEventListener('change',e=>{
- if(current==='messages'&&!e.matches&&thread===-1)messages();
 });
 window.addEventListener('DOMContentLoaded',()=>{
  const intro=$('.arrival');

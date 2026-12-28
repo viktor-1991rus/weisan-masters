@@ -1,13 +1,23 @@
 'use strict';
 let draft;
 const moved=(a,b)=>Object.keys(names).some(k=>a[k]!==b[k])||a.point?.area!==b.point?.area;
+const workshopTitles={
+ place:'Где моя мастерская',machines:'Мой станок',description:'Расскажите о себе',
+ drive:'Покажу станок в работе',orders:'Беру заказы на детали',contacts:'Как со мной связаться'
+};
+const modelHint='Начните вводить модель, например WM210';
 const specialties={
  works:['Какие работы выполняю','Токарные','Фрезерные','Распил металла'],
  materials:['С какими материалами работаю','Сталь','Нержавейка','Алюминий','Латунь и бронза','Чугун','Пластик','Другое'],
  parts:['Какие детали изготавливаю','Втулки','Валы','Резьбовые детали','Кронштейны','Оснастка','Другое']
 };
 const channels={max:'MAX',tg:'Telegram',vk:'ВКонтакте'};
-const dataFields={...names,machines:'Станки',drive:'Тест-драйв',orders:'Приём заказов',works:'Работы',materials:'Материалы',parts:'Детали',description:'О себе',portrait:'Фото со станком',photos:'Примеры работ',...channels};
+const dataFields={...names,machines:workshopTitles.machines,drive:workshopTitles.drive,orders:workshopTitles.orders,
+ ...Object.fromEntries(Object.entries(specialties).map(([key,[title]])=>[key,title])),
+ description:workshopTitles.description,portrait:'Фото со станком',photos:'Примеры работ',...channels};
+function visibleAnswer(w,key){
+ return !['materials','parts'].includes(key)||w.orders;
+}
 const contactFormats={
  max:{hosts:['max.ru'],handle:/^[a-z][a-z0-9_]{4,}$/i,example:'Вставьте ссылку из профиля MAX или введите логин, например @master_01.'},
  tg:{hosts:['t.me','telegram.me'],handle:/^[a-z][a-z0-9_]{3,30}[a-z0-9]$/i,example:'Введите логин или ссылку, например @master_01 или t.me/master_01.'},
@@ -73,7 +83,7 @@ function publicProfile(w){
  <h3>WEISAN ${esc(w.machines.join(' · '))}</h3>
  <div class="portfolio">${[w.portrait,...w.photos].filter(Boolean).map(p=>`<img src="${esc(p)}" alt="Мастерская и работы">`).join('')}</div>
  <p>${esc(w.description)}</p>
- ${Object.keys(specialties).map(k=>Owner.details(w,k)?`<div><small>${dataFields[k]}</small>${esc(Owner.details(w,k))}</div>`:'').join('')}
+ ${Object.keys(specialties).map(k=>visibleAnswer(w,k)&&Owner.details(w,k)?`<div><small>${dataFields[k]}</small>${esc(Owner.details(w,k))}</div>`:'').join('')}
  <div class="actions">${btn('Написать на сайте','contact','primary','MessagesSquare')}${Object.entries(channels).filter(([k])=>w[k]).map(([,name])=>btn(name,'contact')).join('')}</div>
  </article>`;
 }
@@ -92,7 +102,7 @@ function comparison(){
  if(!state.review||!state.live)return '';
  const w=state.pending||state.draft;
  function value(o,k){
-  if(k in specialties)return Owner.details(o,k);
+  if(k in specialties)return visibleAnswer(o,k)?Owner.details(o,k):'';
   if(k==='machines')return o[k].join(', ');
   if(typeof o[k]==='boolean')return o[k]?'Да':'Нет';
   return o[k];
@@ -108,9 +118,54 @@ function checklist(w){
  return scale(w)+`<div class="criteria">${readiness(w).items.map(([id,text,score,done])=>`<button type="button" class="${done?'done':''}" data-to="${id}">${icon(done?'CircleCheck':'Circle',20)}${text}<small>${score}%</small></button>`).join('')}</div>
  <small>Укажите специализацию, приём заказов и мессенджеры — так вас быстрее найдут.</small>`;
 }
-function chips(w){
- return Object.entries(specialties).map(([k,[title,...list]])=>`<fieldset><legend>${title}</legend><div class="chips">${list.map(v=>`<label><input type="checkbox" name="${k}" value="${v}" ${w[k].includes(v)?'checked':''}><span>${v}</span></label>`).join('')}</div>
- ${k==='works'?'':`<div id="${k}Other" ${w[k].includes('Другое')?'':'hidden'}>${field(k==='parts'?'Другие детали':'Другие материалы',k+'Other',w[k+'Other'],'text','maxlength="140"')}</div>`}</fieldset>`).join('');
+function draftMessage(w){
+ const fields=[],pictures=[];
+ for(const [id,title,,done] of readiness(w).items){
+  if(done)continue;
+  if(id==='portrait'||id==='photos')pictures.push(title.toLowerCase());
+  else fields.push('«'+title+'»');
+ }
+ if(w.orders&&!w.works.length)fields.push('«'+specialties.works[0]+'»');
+ if(!fields.length&&!pictures.length)return 'Всё готово. Отправьте мастерскую на проверку, и она появится на карте.';
+ const tasks=[];
+ if(fields.length){
+  const list=new Intl.ListFormat('ru').format(fields);
+  tasks.push('заполнить '+(fields.length===1?'раздел ':'разделы ')+list);
+ }
+ if(pictures.length)tasks.push('добавить '+pictures.join(' и '));
+ return 'Осталось '+tasks.join(' и ')+'. После проверки мастерская появится на карте.';
+}
+const requirement=required=>required?'обязательно':'по желанию';
+function sectionHeading(title,hint,required=false){
+ return `<header class="section-heading"><div class="field-title"><h2>${title}</h2><small>${requirement(required)}</small></div><p>${hint}</p></header>`;
+}
+function chips(w,k){
+ const [title,...list]=specialties[k];
+ const other=list.includes('Другое');
+ return `<fieldset id="group-${k}">
+  <legend><span class="field-title">${title}<small>${requirement(k==='works'&&w.orders)}</small></span></legend>
+  <small>Можно выбрать несколько вариантов</small>
+  <div class="chips">${list.map(v=>`<label><input type="checkbox" name="${k}" value="${v}" ${w[k].includes(v)?'checked':''}><span>${v}</span></label>`).join('')}</div>
+  ${k==='works'?'<div id="works-warning" role="alert" class="error" hidden>Выберите хотя бы один вид работ для заказов.</div>':''}
+  ${other?`<div id="${k}Other" ${w[k].includes('Другое')?'':'hidden'}>${field(k==='parts'?'Другие детали':'Другие материалы',k+'Other',w[k+'Other'],'text','maxlength="140"')}</div>`:''}</fieldset>`;
+}
+function serviceFields(w){
+ return `<section class="box" id="services">
+ ${sectionHeading('Чем я могу быть полезен','Отметьте, что вам подходит. Изменить можно в любой момент.')}
+ ${toggle(workshopTitles.drive,'drive',w.drive,'К вам сможет приехать человек, который выбирает станок. О встрече договариваетесь сами.')}
+ ${toggle(workshopTitles.orders,'orders',w.orders,'Заказчики смогут написать вам на сайте. Цену и сроки назначаете вы.')}
+ ${chips(w,'works')}
+ <div id="order-options">${chips(w,'materials')}${chips(w,'parts')}</div>
+ </section>`;
+}
+function updateServices(){
+ const required=draft.orders;
+ $('#order-options').hidden=!required;
+ $('#group-works legend small').textContent=requirement(required);
+ if(!required||draft.works.length){
+  $('#group-works').classList.remove('problem');
+  $('#works-warning').hidden=true;
+ }
 }
 function workshop(){
  draft=structuredClone(state.draft);
@@ -119,24 +174,32 @@ function workshop(){
  <div class="work-layout">
  <section class="box visibility">
  ${issue()?`<div class="error">${statusInfo.returned[1]} ${btn('Исправить','fix','text-link','Pencil')}</div>`:''}
- ${state.live?toggle('Показывать мастерскую на карте','visible',state.status==='published','Анкета и переписка сохранятся. Вернуть мастерскую можно в любой момент.'):'<p>'+statusInfo[state.status][1]+'</p>'}
+ ${state.live?toggle('Показывать мастерскую на карте','visible',state.status==='published','Анкета и переписка сохранятся. Вернуть мастерскую можно в любой момент.'):state.status==='draft'?`<div class="draft-tip">${icon('FileText',22)}<p role="status"></p></div>`:!issue()?'<p>'+statusInfo[state.status][1]+'</p>':''}
  ${comparison()}
  </section>
  <aside class="support"><section class="box" id="readiness"></section><div id="cardPreview"></div>${btn('Посмотреть, как видят клиенты','preview','primary','Eye')}</aside>
  <form class="editor" novalidate>
- <section class="box" id="place"><h2>Место</h2>${placeFields()}<small>На карте показываем только населённый пункт.</small><small id="moved" hidden>${addressNote}</small></section>
- <section class="box" id="machines"><h2>Станки</h2>
- <div class="model-picker"><label class="search">${icon('Search',19)}<input id="model" type="search" autocomplete="off" placeholder="Найти модель станка" aria-label="Поиск модели станка" aria-expanded="false" aria-controls="catalog">${icon('ChevronDown',18)}</label><div id="catalog" hidden></div></div>
+ <section class="box" id="place">
+ ${sectionHeading(workshopTitles.place,'Выберите свой город, чтобы вас нашли мастера и заказчики рядом. На карте виден только населённый пункт, без адреса.',true)}
+ ${placeFields()}<small id="moved" hidden>${addressNote}</small></section>
+ <section class="box" id="machines">
+ ${sectionHeading(workshopTitles.machines,'Выберите свой станок WEISAN. Если их несколько, выберите несколько.',true)}
+ <div class="model-picker"><label class="search" data-hint="${modelHint}">${icon('Search',19)}<input id="model" type="search" autocomplete="off" placeholder="${modelHint}" aria-label="Поиск модели станка" aria-describedby="model-help" aria-expanded="false" aria-controls="catalog">${icon('ChevronDown',18)}</label><div id="catalog" hidden></div></div>
+ <small id="model-help">Нет в списке? Нажмите «Моей модели нет в списке» и впишите её.</small>
  <div id="manual" hidden><label for="custom">Моей модели нет в списке</label><div class="row"><input id="custom" maxlength="64" placeholder="Введите модель">${btn('Добавить','addModel')}</div></div>
  <div class="selected-models"></div></section>
- <section class="box" id="services"><h2>Работы</h2>${toggle('Готов провести тест-драйв','drive',w.drive)}${toggle('Принимаю заказы','orders',w.orders)}${chips(w)}</section>
- <section class="box"><h2>Фото и описание</h2><p>Вы у станка, ваша мастерская, готовые детали крупным планом</p><small>JPEG или PNG до 10 МБ каждый. Нажмите на фото, чтобы заменить его.</small>
- <div id="portrait" class="${issue()?'problem':''}"><h3>Ваше фото со станком</h3>${issue()?`<p class="error">${statusInfo.returned[1]}</p>`:''}<div class="uploads"></div></div>
- <div id="photos"><h3>Мастерская и примеры работ · до 5 фото</h3><div class="uploads"></div></div>
- <label class="input-label" id="description">О себе<textarea rows="5" name="description" maxlength="800" placeholder="Расскажите о своей мастерской">${esc(w.description)}</textarea><small id="counter"></small></label></section>
- <section class="box"><h2>Связь</h2><p>Клиенты могут написать на сайте. Мессенджеры можно добавить по желанию.</p>
- ${contactFields(w)}
- <small>Контакты видны только пользователям, вошедшим в аккаунт.</small></section>
+ ${serviceFields(w)}
+ <section class="box">
+ ${sectionHeading('Моя мастерская в фотографиях','Покажите себя у станка, мастерскую и готовые детали. Подойдут снимки с телефона.')}
+ <small>JPEG или PNG до 10 МБ каждый. Нажмите на фото, чтобы заменить его.</small>
+ <div id="portrait" class="${issue()?'problem':''}"><h3>Фото со станком</h3>${issue()?`<p class="error">${statusInfo.returned[1]}</p>`:''}<div class="uploads"></div></div>
+ <div id="photos"><h3>Примеры работ · до 5 фото</h3><div class="uploads"></div></div></section>
+ <section class="box" id="description">
+ ${sectionHeading(workshopTitles.description,'Давно ли работаете на станке, что любите делать, за какие заказы берётесь.')}
+ <div class="input-label"><textarea rows="5" name="description" maxlength="800" aria-label="${workshopTitles.description}" aria-describedby="counter">${esc(w.description)}</textarea><small id="counter"></small></div></section>
+ <section class="box">
+ ${sectionHeading(workshopTitles.contacts,'Вам напишут на сайте. Если удобнее в мессенджере, добавьте его. Контакты видят только вошедшие пользователи.')}
+ ${contactFields(w)}</section>
  <div class="legal">
   <p>Прочитайте <a class="inline" href="#publication" data-action="publication" aria-haspopup="dialog">правила публикации</a>.</p>
   <p>Нажимая «Отправить на проверку», вы принимаете <a class="inline" href="#terms" data-action="terms" aria-haspopup="dialog">условия сервиса</a> и даёте <a class="inline" href="https://wm210.ru/privacy" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a>.</p>
@@ -157,15 +220,22 @@ function workshop(){
   if(!name||Object.hasOwn(names,name))return;
   if(name in specialties){
    w[name]=$$('input[name="'+name+'"]:checked').map(el=>el.value);
-   if(name!=='works')$('#'+name+'Other').hidden=!w[name].includes('Другое');
+   const other=$('#'+name+'Other');
+   if(other)other.hidden=!w[name].includes('Другое');
   }else w[name]=e.target.type==='checkbox'?checked:value;
+  if(name==='orders'||name==='works')updateServices();
   updateWorkshop();
  };
- modelPicker();photoRows();watchContacts();updateWorkshop();
+ updateServices();modelPicker();photoRows();watchContacts();updateWorkshop();
  if(focusProblem){focusProblem=false;requestAnimationFrame(()=>jump('portrait'))}
 }
 function updateWorkshop(){
  syncUnload();
+ const tip=$('.draft-tip p');
+ if(tip){
+  const message=draftMessage(draft);
+  if(tip.textContent!==message)tip.textContent=message;
+ }
  $('#readiness').innerHTML=checklist(draft);
  $('#cardPreview').innerHTML=Owner.publicCard(draft,true);
  $('#counter').textContent=draft.description.length+' / 800';
@@ -357,16 +427,20 @@ function requestWorkshopExit(leave,{stay,logout=false}={}){
 }
 actions.saveDraft=()=>{
  if(!storeWorkshop())return;
- toast(checkContacts()?'Черновик сохранён. Проверьте раздел «Связь».':'Черновик сохранён');
+ toast(checkContacts()?'Черновик сохранён. Проверьте раздел «Как со мной связаться».':'Черновик сохранён');
 };
 actions.submitWorkshop=()=>{
  const invalidContact=checkContacts();
  if(!validLocation())return;
  if(!draft.machines.length){toast('Выберите хотя бы один станок');return jump('machines')}
- if(draft.orders&&!draft.works.length){toast('Выберите вид работ для заказов');return jump('services')}
+ if(draft.orders&&!draft.works.length){
+  $('#group-works').classList.add('problem');
+  $('#works-warning').hidden=false;
+  return jump('group-works');
+ }
  if(issue()&&(!draft.portrait||draft.portrait===state.rejected)){toast('Замените фото со станком');return jump('portrait')}
  for(const k of ['parts','materials']){
-  if(draft[k].includes('Другое')&&!draft[k+'Other']?.trim()){toast('Добавьте свой вариант');return jump(k+'Other')}
+  if(visibleAnswer(draft,k)&&draft[k].includes('Другое')&&!draft[k+'Other']?.trim()){toast('Добавьте свой вариант');return jump(k+'Other')}
  }
  if(invalidContact){
   invalidContact.focus({preventScroll:true});

@@ -142,7 +142,13 @@ function setScenario(key){
  state.pending=state.review?structuredClone(w):null;state.rejected=key==='fix'?w.portrait:'';
 }
 function readiness(w){
- const items=[['place','Местоположение',20,w.city&&w.region&&w.country],['machines','Станки',25,w.machines.length],['description','Описание',25,w.description.trim()],['portrait','Фото со станком',15,w.portrait],['photos','Примеры работ',15,w.photos.length]];
+ const items=[
+  ['place',workshopTitles.place,20,w.city&&w.region&&w.country],
+  ['machines',workshopTitles.machines,25,w.machines.length],
+  ['description',workshopTitles.description,25,w.description.trim()],
+  ['portrait','Фото со станком',15,w.portrait],
+  ['photos','Примеры работ',15,w.photos.length]
+ ];
  return {items,total:items.reduce((n,[,,v,ok])=>ok?n+v:n,0)};
 }
 function scale(w){
